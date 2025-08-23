@@ -1,0 +1,17 @@
+FROM alpine:latest
+
+# ✅ Install all required tools including `file`
+RUN apk add --no-cache mysql-client ca-certificates netcat-openbsd file
+
+COPY goose /usr/local/bin/goose
+COPY migrations /migrations
+
+# ✅ Debug step (you can remove later)
+RUN ls -l /usr/local/bin/goose && file /usr/local/bin/goose && chmod +x /usr/local/bin/goose
+
+CMD sh -c '\
+  echo "🔄 Waiting for MySQL at $DB_HOST:$DB_PORT..." && \
+  while ! nc -z "$DB_HOST" "$DB_PORT"; do sleep 1; done && \
+  echo "✅ MySQL is ready. Running migrations..." && \
+  goose -dir /migrations mysql "$DB_USER:$DB_PASSWORD@tcp($DB_HOST:$DB_PORT)/$DB_NAME?parseTime=true" up && \
+  echo "✅ Migrations completed."'

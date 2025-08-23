@@ -1,0 +1,10 @@
+services:
+    asynqmon:
+        image: hibiken/asynqmon:latest
+        platform: linux/amd64
+        container_name: asynqmon-dev
+        environment:
+            - REDIS_ADDR=127.0.0.1:6379
+        ports:
+            - "8081:8080"
+        restart: unless-stopped

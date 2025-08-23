@@ -1,0 +1,82 @@
+networks:
+    backend:
+        driver: bridge
+
+volumes:
+    mysql_data:
+    redis_data:
+
+services:
+    server:
+        build:
+            context: ..
+            dockerfile: docker/production/Dockerfile.server
+        image: backend-base-prod-server:latest
+        container_name: server-prod
+        env_file:
+            - .env
+        ports:
+            - "8080:8080"
+        depends_on:
+            mysql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        networks:
+            - backend
+        restart: on-failure
+        tty: true
+        stdin_open: true
+        healthcheck:
+            test: ["CMD-SHELL", "nc -z localhost 8080 || exit 1"]
+            interval: 10s
+            timeout: 5s
+            retries: 3
+
+    worker:
+        build:
+            context: ..
+            dockerfile: docker/production/Dockerfile.worker
+        image: backend-base-prod-worker:latest
+        container_name: worker-prod
+        env_file:
+            - .env
+        depends_on:
+            mysql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        networks:
+            - backend
+        restart: on-failure
+        tty: true
+        stdin_open: true
+        healthcheck:
+            test: ["CMD-SHELL", "ps aux | grep worker | grep -v grep || exit 1"]
+            interval: 30s
+            timeout: 5s
+            retries: 3
+
+    cron:
+        build:
+            context: ..
+            dockerfile: docker/production/Dockerfile.cron
+        image: backend-base-prod-cron:latest
+        container_name: cron-prod
+        env_file:
+            - .env
+        depends_on:
+            mysql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        networks:
+            - backend
+        restart: on-failure
+        tty: true
+        stdin_open: true
+        healthcheck:
+            test: ["CMD-SHELL", "ps aux | grep cron | grep -v grep || exit 1"]
+            interval: 30s
+            timeout: 5s
+            retries: 3

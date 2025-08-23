@@ -1,0 +1,59 @@
+# Stage 1: Builder
+FROM golang:1.24-alpine AS builder
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Install build dependencies
+RUN apk --no-cache add ca-certificates git
+
+# Copy go.mod and go.sum files to leverage Docker layer caching
+COPY go.mod go.sum ./
+
+# Download Go module dependencies
+RUN go mod download
+
+# Copy the entire source code into the builder stage
+COPY . .
+
+# ✅ Copy migration files
+COPY migrations ./migrations
+
+# Build the server application
+# CGO_ENABLED=0 ensures a static binary without C dependencies
+# GOOS=linux specifies the target OS
+# -a rebuilds all packages, -installsuffix cgo helps differentiate non-cgo builds
+# -o specifies the output binary name as backend-base-api
+# ./cmd/server is the path to your server's main package
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o backend-base-api ./cmd/server
+
+# ✅ Build seeder binary
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o seed-db ./cmd/seeder
+
+# Stage 2: Final minimal image
+FROM alpine:3.18
+
+# Install necessary runtime packages including Kerberos and LDAP
+RUN apk --no-cache add \
+    ca-certificates \
+    tzdata \
+    krb5 \
+    krb5-libs \
+    openldap-clients \
+    cyrus-sasl \
+    cyrus-sasl-gssapiv2 \
+    netcat-openbsd
+
+# Set the working directory for the final application
+WORKDIR /app
+
+# Copy the compiled server binary from the builder stage
+COPY --from=builder /app/backend-base-api .
+COPY --from=builder /app/seed-db .
+COPY --from=builder /app/migrations ./migrations
+
+# Expose port 8080 as specified in your server code
+EXPOSE 8080
+
+# Command to run the server application when the container starts
+CMD ["./backend-base-api"]

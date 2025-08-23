@@ -1,0 +1,23 @@
+# Development Dockerfile for Cron with Air hot reload
+FROM golang:1.24-alpine
+
+# Install Air for hot reload and git
+RUN go install github.com/air-verse/air@latest
+
+# Install build dependencies including git
+RUN apk --no-cache add ca-certificates git
+
+# Set working directory
+WORKDIR /app
+
+# Copy go.mod and go.sum first for better caching
+COPY go.mod go.sum ./
+
+# Download dependencies
+RUN go mod download
+
+# Create tmp directory for Air builds
+RUN mkdir -p /app/tmp
+
+# Command to run Air for hot reload with better error handling
+CMD ["sh", "-c", "air -c .air.cron.toml || (echo 'Air failed to start' && tail -f /dev/null)"]
