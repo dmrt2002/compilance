@@ -29,3 +29,12 @@ func getEnvAsBool(key string, defaultVal bool) bool {
 	}
 	return defaultVal
 }
+
+func getEnvAsFloat(key string, defaultVal float64) float64 {
+	if valStr := getEnv(key, ""); valStr != "" {
+		if val, err := strconv.ParseFloat(valStr, 64); err == nil {
+			return val
+		}
+	}
+	return defaultVal
+}

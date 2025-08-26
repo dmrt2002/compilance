@@ -38,4 +38,28 @@ type Config struct {
 	Auth struct {
 		SecretKey string
 	}
+	OAuth struct {
+		Google struct {
+			ClientID     string
+			ClientSecret string
+			RedirectURL  string
+		}
+		Instagram struct {
+			ClientID     string
+			ClientSecret string
+			RedirectURL  string
+		}
+	}
+	LLM struct {
+		CLIPath      string
+		ModelPath    string
+		Threads      int
+		GPULayers    int
+		MaxTokens    int
+		Temperature  float64
+		TopP         float64
+		TopK         int
+		SystemPrompt string
+		TimeoutSec   int
+	}
 }

@@ -9,7 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ZethicTech/bank-backend-base/ent/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/tokensession"
 )
 
 // TokenSession is the model entity for the TokenSession schema.

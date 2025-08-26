@@ -5,9 +5,9 @@ import (
 
 	_ "github.com/lib/pq"
 
-	"github.com/ZethicTech/bank-backend-base/internal/config"
-	"github.com/ZethicTech/bank-backend-base/internal/seeder"
-	"github.com/ZethicTech/bank-backend-base/pkg/database"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/internal/seeder"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/database"
 )
 
 func main() {

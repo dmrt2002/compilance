@@ -5,9 +5,12 @@ package generated
 import (
 	"time"
 
-	"github.com/ZethicTech/bank-backend-base/ent/generated/tokensession"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/user"
-	"github.com/ZethicTech/bank-backend-base/ent/schema"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/campaign"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/influencer"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/organization"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/schema"
 	"github.com/google/uuid"
 )
 
@@ -15,6 +18,70 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	campaignFields := schema.Campaign{}.Fields()
+	_ = campaignFields
+	// campaignDescName is the schema descriptor for name field.
+	campaignDescName := campaignFields[2].Descriptor()
+	// campaign.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	campaign.NameValidator = campaignDescName.Validators[0].(func(string) error)
+	// campaignDescCurrency is the schema descriptor for currency field.
+	campaignDescCurrency := campaignFields[11].Descriptor()
+	// campaign.DefaultCurrency holds the default value on creation for the currency field.
+	campaign.DefaultCurrency = campaignDescCurrency.Default.(string)
+	// campaignDescCreatedAt is the schema descriptor for created_at field.
+	campaignDescCreatedAt := campaignFields[12].Descriptor()
+	// campaign.DefaultCreatedAt holds the default value on creation for the created_at field.
+	campaign.DefaultCreatedAt = campaignDescCreatedAt.Default.(func() time.Time)
+	// campaignDescUpdatedAt is the schema descriptor for updated_at field.
+	campaignDescUpdatedAt := campaignFields[13].Descriptor()
+	// campaign.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	campaign.DefaultUpdatedAt = campaignDescUpdatedAt.Default.(func() time.Time)
+	// campaign.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	campaign.UpdateDefaultUpdatedAt = campaignDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// campaignDescID is the schema descriptor for id field.
+	campaignDescID := campaignFields[0].Descriptor()
+	// campaign.DefaultID holds the default value on creation for the id field.
+	campaign.DefaultID = campaignDescID.Default.(func() uuid.UUID)
+	influencerFields := schema.Influencer{}.Fields()
+	_ = influencerFields
+	// influencerDescName is the schema descriptor for name field.
+	influencerDescName := influencerFields[2].Descriptor()
+	// influencer.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	influencer.NameValidator = influencerDescName.Validators[0].(func(string) error)
+	// influencerDescCreatedAt is the schema descriptor for created_at field.
+	influencerDescCreatedAt := influencerFields[24].Descriptor()
+	// influencer.DefaultCreatedAt holds the default value on creation for the created_at field.
+	influencer.DefaultCreatedAt = influencerDescCreatedAt.Default.(func() time.Time)
+	// influencerDescUpdatedAt is the schema descriptor for updated_at field.
+	influencerDescUpdatedAt := influencerFields[25].Descriptor()
+	// influencer.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	influencer.DefaultUpdatedAt = influencerDescUpdatedAt.Default.(func() time.Time)
+	// influencer.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	influencer.UpdateDefaultUpdatedAt = influencerDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// influencerDescID is the schema descriptor for id field.
+	influencerDescID := influencerFields[0].Descriptor()
+	// influencer.DefaultID holds the default value on creation for the id field.
+	influencer.DefaultID = influencerDescID.Default.(func() uuid.UUID)
+	organizationFields := schema.Organization{}.Fields()
+	_ = organizationFields
+	// organizationDescName is the schema descriptor for name field.
+	organizationDescName := organizationFields[1].Descriptor()
+	// organization.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	organization.NameValidator = organizationDescName.Validators[0].(func(string) error)
+	// organizationDescCreatedAt is the schema descriptor for created_at field.
+	organizationDescCreatedAt := organizationFields[6].Descriptor()
+	// organization.DefaultCreatedAt holds the default value on creation for the created_at field.
+	organization.DefaultCreatedAt = organizationDescCreatedAt.Default.(func() time.Time)
+	// organizationDescUpdatedAt is the schema descriptor for updated_at field.
+	organizationDescUpdatedAt := organizationFields[7].Descriptor()
+	// organization.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	organization.DefaultUpdatedAt = organizationDescUpdatedAt.Default.(func() time.Time)
+	// organization.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	organization.UpdateDefaultUpdatedAt = organizationDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// organizationDescID is the schema descriptor for id field.
+	organizationDescID := organizationFields[0].Descriptor()
+	// organization.DefaultID holds the default value on creation for the id field.
+	organization.DefaultID = organizationDescID.Default.(func() uuid.UUID)
 	tokensessionFields := schema.TokenSession{}.Fields()
 	_ = tokensessionFields
 	// tokensessionDescCreatedAt is the schema descriptor for created_at field.

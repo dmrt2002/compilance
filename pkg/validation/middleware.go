@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/ZethicTech/bank-backend-base/pkg/response"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/response"
 )
 
 func ValidateRequest[T any](v *Validator) gin.HandlerFunc {

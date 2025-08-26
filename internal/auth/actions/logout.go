@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/ZethicTech/bank-backend-base/internal/auth/utils"
-	shareddto "github.com/ZethicTech/bank-backend-base/internal/shared/dto"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/utils"
+	shareddto "github.com/ZethicTech/micro-influencer-manager/internal/shared/dto"
 	"github.com/gin-gonic/gin"
 )
 

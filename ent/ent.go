@@ -12,8 +12,8 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/ZethicTech/bank-backend-base/ent/tokensession"
-	"github.com/ZethicTech/bank-backend-base/ent/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/user"
 )
 
 // ent aliases to avoid import conflicts in user's code.

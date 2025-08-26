@@ -1,7 +1,7 @@
 package registry
 
 import (
-	"github.com/ZethicTech/bank-backend-base/internal/user/actions"
+	"github.com/ZethicTech/micro-influencer-manager/internal/user/actions"
 )
 
 type UserActions struct {

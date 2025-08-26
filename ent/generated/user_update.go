@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/predicate"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/user"
 )
 
 // UserUpdate is the builder for updating User entities.
@@ -81,12 +81,6 @@ func (uu *UserUpdate) SetNillableRole(u *user.Role) *UserUpdate {
 	if u != nil {
 		uu.SetRole(*u)
 	}
-	return uu
-}
-
-// ClearRole clears the value of the "role" field.
-func (uu *UserUpdate) ClearRole() *UserUpdate {
-	uu.mutation.ClearRole()
 	return uu
 }
 
@@ -219,9 +213,6 @@ func (uu *UserUpdate) sqlSave(ctx context.Context) (n int, err error) {
 	if value, ok := uu.mutation.Role(); ok {
 		_spec.SetField(user.FieldRole, field.TypeEnum, value)
 	}
-	if uu.mutation.RoleCleared() {
-		_spec.ClearField(user.FieldRole, field.TypeEnum)
-	}
 	if value, ok := uu.mutation.Status(); ok {
 		_spec.SetField(user.FieldStatus, field.TypeEnum, value)
 	}
@@ -304,12 +295,6 @@ func (uuo *UserUpdateOne) SetNillableRole(u *user.Role) *UserUpdateOne {
 	if u != nil {
 		uuo.SetRole(*u)
 	}
-	return uuo
-}
-
-// ClearRole clears the value of the "role" field.
-func (uuo *UserUpdateOne) ClearRole() *UserUpdateOne {
-	uuo.mutation.ClearRole()
 	return uuo
 }
 
@@ -471,9 +456,6 @@ func (uuo *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) 
 	}
 	if value, ok := uuo.mutation.Role(); ok {
 		_spec.SetField(user.FieldRole, field.TypeEnum, value)
-	}
-	if uuo.mutation.RoleCleared() {
-		_spec.ClearField(user.FieldRole, field.TypeEnum)
 	}
 	if value, ok := uuo.mutation.Status(); ok {
 		_spec.SetField(user.FieldStatus, field.TypeEnum, value)

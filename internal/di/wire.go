@@ -6,27 +6,36 @@ package di
 import (
 	"github.com/google/wire"
 
-	"github.com/ZethicTech/bank-backend-base/ent/generated"
-	"github.com/ZethicTech/bank-backend-base/internal/auth"
-	authActionRegistry "github.com/ZethicTech/bank-backend-base/internal/auth/registry"
-	"github.com/ZethicTech/bank-backend-base/internal/auth/utils"
-	"github.com/ZethicTech/bank-backend-base/internal/config"
-	"github.com/ZethicTech/bank-backend-base/internal/shared/middleware"
-	userActionRegistry "github.com/ZethicTech/bank-backend-base/internal/user/registry"
-	"github.com/ZethicTech/bank-backend-base/pkg/database"
-	initRedis "github.com/ZethicTech/bank-backend-base/pkg/redis"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated"
+	"github.com/ZethicTech/micro-influencer-manager/internal/ai"
+	aiRegistry "github.com/ZethicTech/micro-influencer-manager/internal/ai/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth"
+	authActionRegistry "github.com/ZethicTech/micro-influencer-manager/internal/auth/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/utils"
+	"github.com/ZethicTech/micro-influencer-manager/internal/campaign"
+	campaignActionRegistry "github.com/ZethicTech/micro-influencer-manager/internal/campaign/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/internal/influencer"
+	influencerActionRegistry "github.com/ZethicTech/micro-influencer-manager/internal/influencer/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/shared/middleware"
+	userActionRegistry "github.com/ZethicTech/micro-influencer-manager/internal/user/registry"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/database"
+	initRedis "github.com/ZethicTech/micro-influencer-manager/pkg/redis"
 	"github.com/redis/go-redis/v9"
 )
 
 // AppDependencies contains global shared dependencies
 type AppDependencies struct {
-	Config         *config.Config
-	DB             *generated.Client
-	RedisClient    *redis.Client
-	SessionManager *utils.TokenSessionManager
-	UserActions    *userActionRegistry.UserActions
-	AuthActions    *authActionRegistry.AuthActions
-	AuthMiddleware *middleware.AuthMiddleware
+	Config            *config.Config
+	DB                *generated.Client
+	RedisClient       *redis.Client
+	SessionManager    *utils.TokenSessionManager
+	UserActions       *userActionRegistry.UserActions
+	AuthActions       *authActionRegistry.AuthActions
+	AIActions         *aiRegistry.AIActions
+	AuthMiddleware    *middleware.AuthMiddleware
+	CampaignActions   *campaignActionRegistry.CampaignActions
+	InfluencerActions *influencerActionRegistry.InfluencerActions
 }
 
 // buildApp is the wire injector function (unexported)
@@ -36,7 +45,10 @@ func buildApp() (*AppDependencies, error) {
 		database.SetupEntClient,
 		initRedis.NewRedisClient,
 		utils.NewTokenSessionManager,
+		ai.ActionSet,
 		auth.AuthActionSet,
+		campaign.CampaignActionSet,
+		influencer.InfluencerActionSet,
 		middleware.NewAuthMiddleware,
 		wire.Struct(new(AppDependencies), "*"),
 	)

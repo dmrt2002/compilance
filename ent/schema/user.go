@@ -30,8 +30,8 @@ func (User) Fields() []ent.Field {
 			Sensitive(),
 
 		field.Enum("role").
-			Values("initiator", "reviewer", "approver", "admin").
-			Optional(),
+			Values("user", "admin", "campaign_manager", "brand_manager").
+			Default("user"),
 
 		field.Enum("status").
 			Values("active", "inactive").

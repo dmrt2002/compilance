@@ -11,9 +11,9 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ZethicTech/bank-backend-base/ent/predicate"
-	"github.com/ZethicTech/bank-backend-base/ent/tokensession"
-	"github.com/ZethicTech/bank-backend-base/ent/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/user"
 	"github.com/google/uuid"
 )
 

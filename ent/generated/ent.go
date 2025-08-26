@@ -12,8 +12,11 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/tokensession"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/campaign"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/influencer"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/organization"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/user"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -74,6 +77,9 @@ var (
 func checkColumn(table, column string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
+			campaign.Table:     campaign.ValidColumn,
+			influencer.Table:   influencer.ValidColumn,
+			organization.Table: organization.ValidColumn,
 			tokensession.Table: tokensession.ValidColumn,
 			user.Table:         user.ValidColumn,
 		})

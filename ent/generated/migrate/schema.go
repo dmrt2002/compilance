@@ -8,6 +8,97 @@ import (
 )
 
 var (
+	// CampaignsColumns holds the columns for the "campaigns" table.
+	CampaignsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "description", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "brief", Type: field.TypeString, Nullable: true},
+		{Name: "deliverables", Type: field.TypeJSON, Nullable: true},
+		{Name: "key_messages", Type: field.TypeJSON, Nullable: true},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"draft", "active", "paused", "completed"}, Default: "draft"},
+		{Name: "start_date", Type: field.TypeTime, Nullable: true},
+		{Name: "end_date", Type: field.TypeTime, Nullable: true},
+		{Name: "budget", Type: field.TypeFloat64, Nullable: true},
+		{Name: "currency", Type: field.TypeString, Default: "INR"},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "organization_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// CampaignsTable holds the schema information for the "campaigns" table.
+	CampaignsTable = &schema.Table{
+		Name:       "campaigns",
+		Columns:    CampaignsColumns,
+		PrimaryKey: []*schema.Column{CampaignsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "campaigns_organizations_campaigns",
+				Columns:    []*schema.Column{CampaignsColumns[13]},
+				RefColumns: []*schema.Column{OrganizationsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
+	// InfluencersColumns holds the columns for the "influencers" table.
+	InfluencersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "email", Type: field.TypeString, Nullable: true},
+		{Name: "phone", Type: field.TypeString, Nullable: true},
+		{Name: "instagram_handle", Type: field.TypeString, Nullable: true},
+		{Name: "address", Type: field.TypeString, Nullable: true},
+		{Name: "city", Type: field.TypeString, Nullable: true},
+		{Name: "state", Type: field.TypeString, Nullable: true},
+		{Name: "pincode", Type: field.TypeString, Nullable: true},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"invited", "onboarded", "product_sent", "content_draft_submitted", "content_approved", "content_live", "payment_ready", "payment_completed"}, Default: "invited"},
+		{Name: "payment_amount", Type: field.TypeFloat64, Nullable: true},
+		{Name: "payment_status", Type: field.TypeEnum, Enums: []string{"pending", "paid", "failed"}, Default: "pending"},
+		{Name: "upi_id", Type: field.TypeString, Nullable: true},
+		{Name: "product_tracking_number", Type: field.TypeString, Nullable: true},
+		{Name: "content_draft_link", Type: field.TypeString, Nullable: true},
+		{Name: "live_post_link", Type: field.TypeString, Nullable: true},
+		{Name: "likes_count", Type: field.TypeInt, Nullable: true},
+		{Name: "comments_count", Type: field.TypeInt, Nullable: true},
+		{Name: "product_sent_date", Type: field.TypeTime, Nullable: true},
+		{Name: "content_submitted_date", Type: field.TypeTime, Nullable: true},
+		{Name: "content_approved_date", Type: field.TypeTime, Nullable: true},
+		{Name: "content_live_date", Type: field.TypeTime, Nullable: true},
+		{Name: "payment_date", Type: field.TypeTime, Nullable: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "campaign_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// InfluencersTable holds the schema information for the "influencers" table.
+	InfluencersTable = &schema.Table{
+		Name:       "influencers",
+		Columns:    InfluencersColumns,
+		PrimaryKey: []*schema.Column{InfluencersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "influencers_campaigns_influencers",
+				Columns:    []*schema.Column{InfluencersColumns[25]},
+				RefColumns: []*schema.Column{CampaignsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
+	// OrganizationsColumns holds the columns for the "organizations" table.
+	OrganizationsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString},
+		{Name: "domain", Type: field.TypeString, Unique: true, Nullable: true},
+		{Name: "industry", Type: field.TypeString, Nullable: true},
+		{Name: "size", Type: field.TypeEnum, Nullable: true, Enums: []string{"startup", "sme", "enterprise"}},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "inactive", "suspended"}, Default: "active"},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+	}
+	// OrganizationsTable holds the schema information for the "organizations" table.
+	OrganizationsTable = &schema.Table{
+		Name:       "organizations",
+		Columns:    OrganizationsColumns,
+		PrimaryKey: []*schema.Column{OrganizationsColumns[0]},
+	}
 	// TokenSessionsColumns holds the columns for the "token_sessions" table.
 	TokenSessionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -34,7 +125,7 @@ var (
 		{Name: "name", Type: field.TypeString},
 		{Name: "email", Type: field.TypeString, Unique: true},
 		{Name: "password", Type: field.TypeString},
-		{Name: "role", Type: field.TypeEnum, Nullable: true, Enums: []string{"initiator", "reviewer", "approver", "admin"}},
+		{Name: "role", Type: field.TypeEnum, Enums: []string{"user", "admin", "campaign_manager", "brand_manager"}, Default: "user"},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "inactive"}, Default: "active"},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
@@ -47,10 +138,15 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		CampaignsTable,
+		InfluencersTable,
+		OrganizationsTable,
 		TokenSessionsTable,
 		UsersTable,
 	}
 )
 
 func init() {
+	CampaignsTable.ForeignKeys[0].RefTable = OrganizationsTable
+	InfluencersTable.ForeignKeys[0].RefTable = CampaignsTable
 }

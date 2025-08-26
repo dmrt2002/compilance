@@ -9,8 +9,8 @@ import (
 
 	"github.com/robfig/cron/v3"
 
-	"github.com/ZethicTech/bank-backend-base/internal/config"
-	"github.com/ZethicTech/bank-backend-base/pkg/database"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/database"
 )
 
 func cleanupOldSessions() {

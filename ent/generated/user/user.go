@@ -75,12 +75,15 @@ var (
 // Role defines the type for the "role" enum field.
 type Role string
 
+// RoleUser is the default value of the Role enum.
+const DefaultRole = RoleUser
+
 // Role values.
 const (
-	RoleInitiator Role = "initiator"
-	RoleReviewer  Role = "reviewer"
-	RoleApprover  Role = "approver"
-	RoleAdmin     Role = "admin"
+	RoleUser            Role = "user"
+	RoleAdmin           Role = "admin"
+	RoleCampaignManager Role = "campaign_manager"
+	RoleBrandManager    Role = "brand_manager"
 )
 
 func (r Role) String() string {
@@ -90,7 +93,7 @@ func (r Role) String() string {
 // RoleValidator is a validator for the "role" field enum values. It is called by the builders before save.
 func RoleValidator(r Role) error {
 	switch r {
-	case RoleInitiator, RoleReviewer, RoleApprover, RoleAdmin:
+	case RoleUser, RoleAdmin, RoleCampaignManager, RoleBrandManager:
 		return nil
 	default:
 		return fmt.Errorf("user: invalid enum value for role field: %q", r)

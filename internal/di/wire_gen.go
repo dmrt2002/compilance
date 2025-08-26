@@ -7,17 +7,19 @@
 package di
 
 import (
-	"github.com/ZethicTech/bank-backend-base/ent/generated"
-	actions2 "github.com/ZethicTech/bank-backend-base/internal/auth/actions"
-	registry2 "github.com/ZethicTech/bank-backend-base/internal/auth/registry"
-	"github.com/ZethicTech/bank-backend-base/internal/auth/services"
-	"github.com/ZethicTech/bank-backend-base/internal/auth/utils"
-	"github.com/ZethicTech/bank-backend-base/internal/config"
-	"github.com/ZethicTech/bank-backend-base/internal/shared/middleware"
-	"github.com/ZethicTech/bank-backend-base/internal/user/actions"
-	"github.com/ZethicTech/bank-backend-base/internal/user/registry"
-	"github.com/ZethicTech/bank-backend-base/pkg/database"
-	"github.com/ZethicTech/bank-backend-base/pkg/redis"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated"
+	registry5 "github.com/ZethicTech/micro-influencer-manager/internal/ai/registry"
+	actions2 "github.com/ZethicTech/micro-influencer-manager/internal/auth/actions"
+	registry2 "github.com/ZethicTech/micro-influencer-manager/internal/auth/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/utils"
+	registry3 "github.com/ZethicTech/micro-influencer-manager/internal/campaign/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
+	registry4 "github.com/ZethicTech/micro-influencer-manager/internal/influencer/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/shared/middleware"
+	"github.com/ZethicTech/micro-influencer-manager/internal/user/actions"
+	"github.com/ZethicTech/micro-influencer-manager/internal/user/registry"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/database"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/redis"
 	redis2 "github.com/redis/go-redis/v9"
 )
 
@@ -38,6 +40,7 @@ func buildApp() (*AppDependencies, error) {
 		return nil, err
 	}
 	tokenSessionManager := utils.NewTokenSessionManager(configConfig, client, redisClient)
+	aiActions := registry5.NewAIActions(configConfig)
 	getUserByEmailAction := actions.NewGetUserByEmailAction(client)
 	getUserByEmailWithPasswordAction := actions.NewGetUserByEmailWithPasswordAction(client)
 	createUserAction := actions.NewCreateUserAction(client)
@@ -45,19 +48,27 @@ func buildApp() (*AppDependencies, error) {
 	getCurrentUserAction := actions.NewGetCurrentUserAction(client)
 	userActions := registry.NewUserActions(getUserByEmailAction, getUserByEmailWithPasswordAction, createUserAction, getUserByIDAction, getCurrentUserAction)
 	logoutAction := actions2.NewLogoutAction(tokenSessionManager)
-	authService := services.NewAuthService(client, redisClient, configConfig)
-	loginAction := actions2.NewLoginAction(getUserByEmailAction, getUserByEmailWithPasswordAction, authService, configConfig)
+	loginAction := actions2.NewLoginAction(getUserByEmailAction, getUserByEmailWithPasswordAction, tokenSessionManager, configConfig)
 	registerAction := actions2.NewRegisterAction(getUserByEmailAction, createUserAction, configConfig)
-	authActions := registry2.NewAuthActions(logoutAction, loginAction, registerAction)
+	googleOAuthStart := actions2.NewGoogleOAuthStart(configConfig)
+	googleOAuthCallback := actions2.NewGoogleOAuthCallback(configConfig, getUserByEmailAction, createUserAction, tokenSessionManager)
+	instagramOAuthStart := actions2.NewInstagramOAuthStart(configConfig)
+	instagramOAuthCallback := actions2.NewInstagramOAuthCallback(configConfig, getUserByEmailAction, createUserAction, tokenSessionManager)
+	authActions := registry2.NewAuthActions(logoutAction, loginAction, registerAction, googleOAuthStart, googleOAuthCallback, instagramOAuthStart, instagramOAuthCallback)
 	authMiddleware := middleware.NewAuthMiddleware(tokenSessionManager)
+	campaignActions := registry3.NewCampaignActions(client)
+	influencerActions := registry4.NewInfluencerActions(client, configConfig)
 	appDependencies := &AppDependencies{
-		Config:         configConfig,
-		DB:             client,
-		RedisClient:    redisClient,
-		SessionManager: tokenSessionManager,
-		UserActions:    userActions,
-		AuthActions:    authActions,
-		AuthMiddleware: authMiddleware,
+		Config:            configConfig,
+		DB:                client,
+		RedisClient:       redisClient,
+		SessionManager:    tokenSessionManager,
+		AIActions:         aiActions,
+		UserActions:       userActions,
+		AuthActions:       authActions,
+		AuthMiddleware:    authMiddleware,
+		CampaignActions:   campaignActions,
+		InfluencerActions: influencerActions,
 	}
 	return appDependencies, nil
 }
@@ -66,13 +77,16 @@ func buildApp() (*AppDependencies, error) {
 
 // AppDependencies contains global shared dependencies
 type AppDependencies struct {
-	Config         *config.Config
-	DB             *generated.Client
-	RedisClient    *redis2.Client
-	SessionManager *utils.TokenSessionManager
-	UserActions    *registry.UserActions
-	AuthActions    *registry2.AuthActions
-	AuthMiddleware *middleware.AuthMiddleware
+	Config            *config.Config
+	DB                *generated.Client
+	RedisClient       *redis2.Client
+	SessionManager    *utils.TokenSessionManager
+	AIActions         *registry5.AIActions
+	UserActions       *registry.UserActions
+	AuthActions       *registry2.AuthActions
+	AuthMiddleware    *middleware.AuthMiddleware
+	CampaignActions   *registry3.CampaignActions
+	InfluencerActions *registry4.InfluencerActions
 }
 
 // InitializeApp is the exported function you call from main

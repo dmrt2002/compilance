@@ -7,7 +7,7 @@ import (
 
 	redisLib "github.com/redis/go-redis/v9"
 
-	ent "github.com/ZethicTech/bank-backend-base/ent/generated"
+	ent "github.com/ZethicTech/micro-influencer-manager/ent/generated"
 	"github.com/google/uuid"
 )
 

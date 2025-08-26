@@ -6,8 +6,8 @@ package user
 import (
 	"github.com/google/wire"
 
-	"github.com/ZethicTech/bank-backend-base/internal/user/actions"
-	"github.com/ZethicTech/bank-backend-base/internal/user/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/user/actions"
+	"github.com/ZethicTech/micro-influencer-manager/internal/user/registry"
 )
 
 var UserActionSet = wire.NewSet(

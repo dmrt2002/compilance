@@ -6,6 +6,15 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// Campaign is the predicate function for campaign builders.
+type Campaign func(*sql.Selector)
+
+// Influencer is the predicate function for influencer builders.
+type Influencer func(*sql.Selector)
+
+// Organization is the predicate function for organization builders.
+type Organization func(*sql.Selector)
+
 // TokenSession is the predicate function for tokensession builders.
 type TokenSession func(*sql.Selector)
 

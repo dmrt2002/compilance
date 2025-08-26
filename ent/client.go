@@ -9,14 +9,14 @@ import (
 	"log"
 	"reflect"
 
-	"github.com/ZethicTech/bank-backend-base/ent/migrate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/migrate"
 	"github.com/google/uuid"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ZethicTech/bank-backend-base/ent/tokensession"
-	"github.com/ZethicTech/bank-backend-base/ent/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/user"
 )
 
 // Client is the client that holds all ent builders.

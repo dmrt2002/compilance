@@ -5,7 +5,7 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/ZethicTech/bank-backend-base/internal/shared/jobs"
+	"github.com/ZethicTech/micro-influencer-manager/internal/shared/jobs"
 )
 
 func NewAsynqServer(redisAddr string) *asynq.Server {

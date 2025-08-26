@@ -6,7 +6,7 @@ import (
 
 	_ "github.com/go-sql-driver/mysql" // Import MySQL driver
 
-	"github.com/ZethicTech/bank-backend-base/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
 )
 
 func NewMySQLDB(cfg *config.Config) (*sql.DB, error) {

@@ -4,10 +4,10 @@ import (
 	"context"
 	"net/http"
 
-	authdto "github.com/ZethicTech/bank-backend-base/internal/auth/dto"
-	"github.com/ZethicTech/bank-backend-base/internal/config"
-	userActions "github.com/ZethicTech/bank-backend-base/internal/user/actions"
-	"github.com/ZethicTech/bank-backend-base/pkg/response"
+	authdto "github.com/ZethicTech/micro-influencer-manager/internal/auth/dto"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
+	userActions "github.com/ZethicTech/micro-influencer-manager/internal/user/actions"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/response"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 )

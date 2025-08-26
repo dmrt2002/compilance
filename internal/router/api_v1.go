@@ -7,12 +7,15 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	authroutes "github.com/ZethicTech/bank-backend-base/internal/auth/routes"
-	"github.com/ZethicTech/bank-backend-base/internal/di"
-	"github.com/ZethicTech/bank-backend-base/internal/health"
-	"github.com/ZethicTech/bank-backend-base/internal/shared/jobs"
-	userroutes "github.com/ZethicTech/bank-backend-base/internal/user/routes"
-	"github.com/ZethicTech/bank-backend-base/pkg/queue"
+	airoutes "github.com/ZethicTech/micro-influencer-manager/internal/ai/routes"
+	authroutes "github.com/ZethicTech/micro-influencer-manager/internal/auth/routes"
+	campaignroutes "github.com/ZethicTech/micro-influencer-manager/internal/campaign/routes"
+	"github.com/ZethicTech/micro-influencer-manager/internal/di"
+	"github.com/ZethicTech/micro-influencer-manager/internal/health"
+	influencerroutes "github.com/ZethicTech/micro-influencer-manager/internal/influencer/routes"
+	"github.com/ZethicTech/micro-influencer-manager/internal/shared/jobs"
+	userroutes "github.com/ZethicTech/micro-influencer-manager/internal/user/routes"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/queue"
 )
 
 // RegisterRoutes registers all API routes
@@ -48,6 +51,15 @@ func RegisterRoutes(router *gin.Engine, app *di.AppDependencies) {
 	// ✅ Register authentication routes
 	authroutes.RegisterAuthRoutes(api, app.AuthActions, app.AuthMiddleware)
 	userroutes.RegisterUserRoutes(api, app.UserActions, app.AuthMiddleware)
+
+	// ✅ Register campaign routes
+	campaignroutes.RegisterCampaignRoutes(api, app.CampaignActions, app.AuthMiddleware)
+
+	// ✅ Register influencer routes
+	influencerroutes.RegisterInfluencerRoutes(api, app.InfluencerActions, app.AuthMiddleware)
+
+	// ✅ Register AI routes
+	airoutes.RegisterAIRoutes(api, app.AIActions, app.AuthMiddleware)
 
 	// ✅ Example test queue route
 	api.POST("/queue/test", func(c *gin.Context) {

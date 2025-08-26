@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/predicate"
 	"github.com/google/uuid"
 )
 
@@ -293,16 +293,6 @@ func RoleIn(vs ...Role) predicate.User {
 // RoleNotIn applies the NotIn predicate on the "role" field.
 func RoleNotIn(vs ...Role) predicate.User {
 	return predicate.User(sql.FieldNotIn(FieldRole, vs...))
-}
-
-// RoleIsNil applies the IsNil predicate on the "role" field.
-func RoleIsNil() predicate.User {
-	return predicate.User(sql.FieldIsNull(FieldRole))
-}
-
-// RoleNotNil applies the NotNil predicate on the "role" field.
-func RoleNotNil() predicate.User {
-	return predicate.User(sql.FieldNotNull(FieldRole))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.

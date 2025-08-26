@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/ZethicTech/bank-backend-base/ent/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/predicate"
 	"github.com/google/uuid"
 )
 

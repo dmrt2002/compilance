@@ -6,8 +6,8 @@ import (
 	// Import mysql driver for side effects to register MySQL driver
 	_ "github.com/go-sql-driver/mysql"
 
-	ent "github.com/ZethicTech/bank-backend-base/ent/generated"
-	"github.com/ZethicTech/bank-backend-base/internal/config"
+	ent "github.com/ZethicTech/micro-influencer-manager/ent/generated"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
 )
 
 func SetupEntClient(cfg *config.Config) (*ent.Client, error) {

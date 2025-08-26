@@ -1,8 +1,8 @@
 package routes
 
 import (
-	"github.com/ZethicTech/bank-backend-base/internal/shared/middleware"
-	actionRegistry "github.com/ZethicTech/bank-backend-base/internal/user/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/shared/middleware"
+	actionRegistry "github.com/ZethicTech/micro-influencer-manager/internal/user/registry"
 	"github.com/gin-gonic/gin"
 )
 

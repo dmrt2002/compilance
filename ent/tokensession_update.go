@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ZethicTech/bank-backend-base/ent/predicate"
-	"github.com/ZethicTech/bank-backend-base/ent/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/tokensession"
 )
 
 // TokenSessionUpdate is the builder for updating TokenSession entities.

@@ -3,7 +3,7 @@ package router
 import (
 	"github.com/gin-gonic/gin"
 
-	"github.com/ZethicTech/bank-backend-base/internal/di"
+	"github.com/ZethicTech/micro-influencer-manager/internal/di"
 )
 
 // SetupRouter configures the Gin router with all routes and middleware

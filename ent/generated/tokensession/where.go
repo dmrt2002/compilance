@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/predicate"
 )
 
 // ID filters vertices based on their ID field.

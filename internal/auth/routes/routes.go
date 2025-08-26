@@ -1,10 +1,10 @@
 package routes
 
 import (
-	"github.com/ZethicTech/bank-backend-base/internal/auth/dto"
-	actionRegistry "github.com/ZethicTech/bank-backend-base/internal/auth/registry"
-	"github.com/ZethicTech/bank-backend-base/internal/shared/middleware"
-	"github.com/ZethicTech/bank-backend-base/pkg/validation"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/dto"
+	actionRegistry "github.com/ZethicTech/micro-influencer-manager/internal/auth/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/shared/middleware"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/validation"
 	"github.com/gin-gonic/gin"
 )
 
@@ -16,5 +16,11 @@ func RegisterAuthRoutes(router *gin.RouterGroup, actions *actionRegistry.AuthAct
 		authRoutes.POST("/register", validation.ValidateRequest[dto.RegisterRequest](v), actions.Register.Handler())
 		authRoutes.POST("/login", validation.ValidateRequest[dto.LoginRequest](v), actions.Login.Handler())
 		authRoutes.GET("/logout", authMiddleware.Auth(), actions.Logout.Handler())
+
+		// OAuth
+		authRoutes.GET("/google", actions.GoogleStart.Handler())
+		authRoutes.GET("/google/callback", actions.GoogleCallback.Handler())
+		authRoutes.GET("/instagram", actions.InstagramStart.Handler())
+		authRoutes.GET("/instagram/callback", actions.InstagramCallback.Handler())
 	}
 }

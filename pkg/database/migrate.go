@@ -7,8 +7,8 @@ import (
 
 	"github.com/pressly/goose/v3"
 
-	"github.com/ZethicTech/bank-backend-base/internal/config"
-	"github.com/ZethicTech/bank-backend-base/pkg/logger"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/logger"
 )
 
 func RunMigrations(cfg *config.Config) error {

@@ -6,18 +6,20 @@ package auth
 import (
 	"github.com/google/wire"
 
-	"github.com/ZethicTech/bank-backend-base/internal/auth/actions"
-	"github.com/ZethicTech/bank-backend-base/internal/auth/registry"
-	authsvc "github.com/ZethicTech/bank-backend-base/internal/auth/services"
-	uactions "github.com/ZethicTech/bank-backend-base/internal/user/actions"
-	userRegistry "github.com/ZethicTech/bank-backend-base/internal/user/registry"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/actions"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/registry"
+	uactions "github.com/ZethicTech/micro-influencer-manager/internal/user/actions"
+	userRegistry "github.com/ZethicTech/micro-influencer-manager/internal/user/registry"
 )
 
 var AuthActionSet = wire.NewSet(
-	authsvc.NewAuthService,
 	actions.NewLogoutAction,
 	actions.NewLoginAction,
 	actions.NewRegisterAction,
+	actions.NewGoogleOAuthStart,
+	actions.NewGoogleOAuthCallback,
+	actions.NewInstagramOAuthStart,
+	actions.NewInstagramOAuthCallback,
 	registry.NewAuthActions,
 	uactions.NewGetUserByEmailAction,
 	uactions.NewGetUserByEmailWithPasswordAction,

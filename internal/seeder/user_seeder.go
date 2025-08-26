@@ -4,7 +4,7 @@ import (
 	"context"
 	"log"
 
-	ent "github.com/ZethicTech/bank-backend-base/ent/generated"
+	ent "github.com/ZethicTech/micro-influencer-manager/ent/generated"
 )
 
 func SeedUsers(client *ent.Client) {
@@ -24,7 +24,6 @@ func SeedUsers(client *ent.Client) {
 	// Insert seed data
 	_, err = client.User.
 		Create().
-		SetEmployeeNo("john").
 		SetName("Admin User").
 		SetEmail("admin@example.com").
 		SetStatus("active").

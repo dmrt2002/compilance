@@ -5,12 +5,12 @@ package enttest
 import (
 	"context"
 
-	"github.com/ZethicTech/bank-backend-base/ent"
+	"github.com/ZethicTech/micro-influencer-manager/ent"
 	// required by schema hooks.
-	_ "github.com/ZethicTech/bank-backend-base/ent/runtime"
+	_ "github.com/ZethicTech/micro-influencer-manager/ent/runtime"
 
 	"entgo.io/ent/dialect/sql/schema"
-	"github.com/ZethicTech/bank-backend-base/ent/migrate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/migrate"
 )
 
 type (

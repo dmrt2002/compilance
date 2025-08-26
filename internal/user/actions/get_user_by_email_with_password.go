@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	ent "github.com/ZethicTech/bank-backend-base/ent/generated"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/user"
+	ent "github.com/ZethicTech/micro-influencer-manager/ent/generated"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/user"
 )
 
 type GetUserByEmailWithPasswordAction struct {

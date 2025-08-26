@@ -6,8 +6,44 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ZethicTech/bank-backend-base/ent/generated"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated"
 )
+
+// The CampaignFunc type is an adapter to allow the use of ordinary
+// function as Campaign mutator.
+type CampaignFunc func(context.Context, *generated.CampaignMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CampaignFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.CampaignMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.CampaignMutation", m)
+}
+
+// The InfluencerFunc type is an adapter to allow the use of ordinary
+// function as Influencer mutator.
+type InfluencerFunc func(context.Context, *generated.InfluencerMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f InfluencerFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.InfluencerMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.InfluencerMutation", m)
+}
+
+// The OrganizationFunc type is an adapter to allow the use of ordinary
+// function as Organization mutator.
+type OrganizationFunc func(context.Context, *generated.OrganizationMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OrganizationFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.OrganizationMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.OrganizationMutation", m)
+}
 
 // The TokenSessionFunc type is an adapter to allow the use of ordinary
 // function as TokenSession mutator.

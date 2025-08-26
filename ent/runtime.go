@@ -5,9 +5,9 @@ package ent
 import (
 	"time"
 
-	"github.com/ZethicTech/bank-backend-base/ent/schema"
-	"github.com/ZethicTech/bank-backend-base/ent/tokensession"
-	"github.com/ZethicTech/bank-backend-base/ent/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/schema"
+	"github.com/ZethicTech/micro-influencer-manager/ent/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/user"
 	"github.com/google/uuid"
 )
 

@@ -2,7 +2,7 @@
 
 package runtime
 
-// The schema-stitching logic is generated in github.com/ZethicTech/bank-backend-base/ent/runtime.go
+// The schema-stitching logic is generated in github.com/ZethicTech/micro-influencer-manager/ent/runtime.go
 
 const (
 	Version = "v0.14.4"                                         // Version of ent codegen.

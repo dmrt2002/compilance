@@ -12,6 +12,12 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// Campaign is the client for interacting with the Campaign builders.
+	Campaign *CampaignClient
+	// Influencer is the client for interacting with the Influencer builders.
+	Influencer *InfluencerClient
+	// Organization is the client for interacting with the Organization builders.
+	Organization *OrganizationClient
 	// TokenSession is the client for interacting with the TokenSession builders.
 	TokenSession *TokenSessionClient
 	// User is the client for interacting with the User builders.
@@ -147,6 +153,9 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.Campaign = NewCampaignClient(tx.config)
+	tx.Influencer = NewInfluencerClient(tx.config)
+	tx.Organization = NewOrganizationClient(tx.config)
 	tx.TokenSession = NewTokenSessionClient(tx.config)
 	tx.User = NewUserClient(tx.config)
 }
@@ -158,7 +167,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: TokenSession.QueryXXX(), the query will be executed
+// applies a query, for example: Campaign.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

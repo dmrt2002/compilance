@@ -5,7 +5,7 @@ import (
 
 	"github.com/hibiken/asynq"
 
-	"github.com/ZethicTech/bank-backend-base/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
 )
 
 func NewAsynqClientFromConfig(cfg *config.Config) *asynq.Client {

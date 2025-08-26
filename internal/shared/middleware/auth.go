@@ -4,7 +4,7 @@ package middleware
 import (
 	"net/http"
 
-	"github.com/ZethicTech/bank-backend-base/internal/auth/utils"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/utils"
 	"github.com/gin-gonic/gin"
 )
 

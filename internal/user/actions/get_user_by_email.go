@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"net/http"
 
-	ent "github.com/ZethicTech/bank-backend-base/ent/generated"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/user"
-	"github.com/ZethicTech/bank-backend-base/pkg/response"
+	ent "github.com/ZethicTech/micro-influencer-manager/ent/generated"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/user"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/response"
 	"github.com/gin-gonic/gin"
 )
 

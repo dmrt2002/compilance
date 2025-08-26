@@ -58,6 +58,18 @@ func LoadConfig() (*Config, error) {
 
 	cfg.Auth.SecretKey = getEnv("AUTH_SECRET_KEY", "supersecretkey")
 
+	// LLM defaults are tailored for local llama.cpp usage
+	cfg.LLM.CLIPath = getEnv("LLM_CLI_PATH", "/Users/apple/projects/llama/llama.cpp/build/bin/llama-cli")
+	cfg.LLM.ModelPath = getEnv("LLM_MODEL_PATH", "/Users/apple/models/llm/llama-2-7b-instruct.Q4_K_M.gguf")
+	cfg.LLM.Threads = getEnvAsInt("LLM_THREADS", 6)
+	cfg.LLM.GPULayers = getEnvAsInt("LLM_N_GPU_LAYERS", 33)
+	cfg.LLM.MaxTokens = getEnvAsInt("LLM_MAX_TOKENS", 512)
+	cfg.LLM.Temperature = getEnvAsFloat("LLM_TEMPERATURE", 0.8)
+	cfg.LLM.TopP = getEnvAsFloat("LLM_TOP_P", 0.95)
+	cfg.LLM.TopK = getEnvAsInt("LLM_TOP_K", 40)
+	cfg.LLM.SystemPrompt = getEnv("LLM_SYSTEM_PROMPT", "You are a helpful assistant.")
+	cfg.LLM.TimeoutSec = getEnvAsInt("LLM_TIMEOUT_SEC", 60)
+
 	return cfg, nil
 }
 

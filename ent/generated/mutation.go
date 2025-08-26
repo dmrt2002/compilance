@@ -11,9 +11,12 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/predicate"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/tokensession"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/campaign"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/influencer"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/organization"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/user"
 	"github.com/google/uuid"
 )
 
@@ -26,9 +29,4336 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
+	TypeCampaign     = "Campaign"
+	TypeInfluencer   = "Influencer"
+	TypeOrganization = "Organization"
 	TypeTokenSession = "TokenSession"
 	TypeUser         = "User"
 )
+
+// CampaignMutation represents an operation that mutates the Campaign nodes in the graph.
+type CampaignMutation struct {
+	config
+	op                  Op
+	typ                 string
+	id                  *uuid.UUID
+	name                *string
+	description         *string
+	brief               *string
+	deliverables        *[]string
+	appenddeliverables  []string
+	key_messages        *[]string
+	appendkey_messages  []string
+	status              *campaign.Status
+	start_date          *time.Time
+	end_date            *time.Time
+	budget              *float64
+	addbudget           *float64
+	currency            *string
+	created_at          *time.Time
+	updated_at          *time.Time
+	clearedFields       map[string]struct{}
+	organization        *uuid.UUID
+	clearedorganization bool
+	influencers         map[uuid.UUID]struct{}
+	removedinfluencers  map[uuid.UUID]struct{}
+	clearedinfluencers  bool
+	done                bool
+	oldValue            func(context.Context) (*Campaign, error)
+	predicates          []predicate.Campaign
+}
+
+var _ ent.Mutation = (*CampaignMutation)(nil)
+
+// campaignOption allows management of the mutation configuration using functional options.
+type campaignOption func(*CampaignMutation)
+
+// newCampaignMutation creates new mutation for the Campaign entity.
+func newCampaignMutation(c config, op Op, opts ...campaignOption) *CampaignMutation {
+	m := &CampaignMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCampaign,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCampaignID sets the ID field of the mutation.
+func withCampaignID(id uuid.UUID) campaignOption {
+	return func(m *CampaignMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Campaign
+		)
+		m.oldValue = func(ctx context.Context) (*Campaign, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Campaign.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCampaign sets the old Campaign of the mutation.
+func withCampaign(node *Campaign) campaignOption {
+	return func(m *CampaignMutation) {
+		m.oldValue = func(context.Context) (*Campaign, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CampaignMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CampaignMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("generated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Campaign entities.
+func (m *CampaignMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CampaignMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CampaignMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Campaign.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetOrganizationID sets the "organization_id" field.
+func (m *CampaignMutation) SetOrganizationID(u uuid.UUID) {
+	m.organization = &u
+}
+
+// OrganizationID returns the value of the "organization_id" field in the mutation.
+func (m *CampaignMutation) OrganizationID() (r uuid.UUID, exists bool) {
+	v := m.organization
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOrganizationID returns the old "organization_id" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldOrganizationID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOrganizationID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOrganizationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOrganizationID: %w", err)
+	}
+	return oldValue.OrganizationID, nil
+}
+
+// ClearOrganizationID clears the value of the "organization_id" field.
+func (m *CampaignMutation) ClearOrganizationID() {
+	m.organization = nil
+	m.clearedFields[campaign.FieldOrganizationID] = struct{}{}
+}
+
+// OrganizationIDCleared returns if the "organization_id" field was cleared in this mutation.
+func (m *CampaignMutation) OrganizationIDCleared() bool {
+	_, ok := m.clearedFields[campaign.FieldOrganizationID]
+	return ok
+}
+
+// ResetOrganizationID resets all changes to the "organization_id" field.
+func (m *CampaignMutation) ResetOrganizationID() {
+	m.organization = nil
+	delete(m.clearedFields, campaign.FieldOrganizationID)
+}
+
+// SetName sets the "name" field.
+func (m *CampaignMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *CampaignMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *CampaignMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *CampaignMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *CampaignMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ClearDescription clears the value of the "description" field.
+func (m *CampaignMutation) ClearDescription() {
+	m.description = nil
+	m.clearedFields[campaign.FieldDescription] = struct{}{}
+}
+
+// DescriptionCleared returns if the "description" field was cleared in this mutation.
+func (m *CampaignMutation) DescriptionCleared() bool {
+	_, ok := m.clearedFields[campaign.FieldDescription]
+	return ok
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *CampaignMutation) ResetDescription() {
+	m.description = nil
+	delete(m.clearedFields, campaign.FieldDescription)
+}
+
+// SetBrief sets the "brief" field.
+func (m *CampaignMutation) SetBrief(s string) {
+	m.brief = &s
+}
+
+// Brief returns the value of the "brief" field in the mutation.
+func (m *CampaignMutation) Brief() (r string, exists bool) {
+	v := m.brief
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBrief returns the old "brief" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldBrief(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBrief is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBrief requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBrief: %w", err)
+	}
+	return oldValue.Brief, nil
+}
+
+// ClearBrief clears the value of the "brief" field.
+func (m *CampaignMutation) ClearBrief() {
+	m.brief = nil
+	m.clearedFields[campaign.FieldBrief] = struct{}{}
+}
+
+// BriefCleared returns if the "brief" field was cleared in this mutation.
+func (m *CampaignMutation) BriefCleared() bool {
+	_, ok := m.clearedFields[campaign.FieldBrief]
+	return ok
+}
+
+// ResetBrief resets all changes to the "brief" field.
+func (m *CampaignMutation) ResetBrief() {
+	m.brief = nil
+	delete(m.clearedFields, campaign.FieldBrief)
+}
+
+// SetDeliverables sets the "deliverables" field.
+func (m *CampaignMutation) SetDeliverables(s []string) {
+	m.deliverables = &s
+	m.appenddeliverables = nil
+}
+
+// Deliverables returns the value of the "deliverables" field in the mutation.
+func (m *CampaignMutation) Deliverables() (r []string, exists bool) {
+	v := m.deliverables
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeliverables returns the old "deliverables" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldDeliverables(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeliverables is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeliverables requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeliverables: %w", err)
+	}
+	return oldValue.Deliverables, nil
+}
+
+// AppendDeliverables adds s to the "deliverables" field.
+func (m *CampaignMutation) AppendDeliverables(s []string) {
+	m.appenddeliverables = append(m.appenddeliverables, s...)
+}
+
+// AppendedDeliverables returns the list of values that were appended to the "deliverables" field in this mutation.
+func (m *CampaignMutation) AppendedDeliverables() ([]string, bool) {
+	if len(m.appenddeliverables) == 0 {
+		return nil, false
+	}
+	return m.appenddeliverables, true
+}
+
+// ClearDeliverables clears the value of the "deliverables" field.
+func (m *CampaignMutation) ClearDeliverables() {
+	m.deliverables = nil
+	m.appenddeliverables = nil
+	m.clearedFields[campaign.FieldDeliverables] = struct{}{}
+}
+
+// DeliverablesCleared returns if the "deliverables" field was cleared in this mutation.
+func (m *CampaignMutation) DeliverablesCleared() bool {
+	_, ok := m.clearedFields[campaign.FieldDeliverables]
+	return ok
+}
+
+// ResetDeliverables resets all changes to the "deliverables" field.
+func (m *CampaignMutation) ResetDeliverables() {
+	m.deliverables = nil
+	m.appenddeliverables = nil
+	delete(m.clearedFields, campaign.FieldDeliverables)
+}
+
+// SetKeyMessages sets the "key_messages" field.
+func (m *CampaignMutation) SetKeyMessages(s []string) {
+	m.key_messages = &s
+	m.appendkey_messages = nil
+}
+
+// KeyMessages returns the value of the "key_messages" field in the mutation.
+func (m *CampaignMutation) KeyMessages() (r []string, exists bool) {
+	v := m.key_messages
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKeyMessages returns the old "key_messages" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldKeyMessages(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKeyMessages is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKeyMessages requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKeyMessages: %w", err)
+	}
+	return oldValue.KeyMessages, nil
+}
+
+// AppendKeyMessages adds s to the "key_messages" field.
+func (m *CampaignMutation) AppendKeyMessages(s []string) {
+	m.appendkey_messages = append(m.appendkey_messages, s...)
+}
+
+// AppendedKeyMessages returns the list of values that were appended to the "key_messages" field in this mutation.
+func (m *CampaignMutation) AppendedKeyMessages() ([]string, bool) {
+	if len(m.appendkey_messages) == 0 {
+		return nil, false
+	}
+	return m.appendkey_messages, true
+}
+
+// ClearKeyMessages clears the value of the "key_messages" field.
+func (m *CampaignMutation) ClearKeyMessages() {
+	m.key_messages = nil
+	m.appendkey_messages = nil
+	m.clearedFields[campaign.FieldKeyMessages] = struct{}{}
+}
+
+// KeyMessagesCleared returns if the "key_messages" field was cleared in this mutation.
+func (m *CampaignMutation) KeyMessagesCleared() bool {
+	_, ok := m.clearedFields[campaign.FieldKeyMessages]
+	return ok
+}
+
+// ResetKeyMessages resets all changes to the "key_messages" field.
+func (m *CampaignMutation) ResetKeyMessages() {
+	m.key_messages = nil
+	m.appendkey_messages = nil
+	delete(m.clearedFields, campaign.FieldKeyMessages)
+}
+
+// SetStatus sets the "status" field.
+func (m *CampaignMutation) SetStatus(c campaign.Status) {
+	m.status = &c
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *CampaignMutation) Status() (r campaign.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldStatus(ctx context.Context) (v campaign.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *CampaignMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetStartDate sets the "start_date" field.
+func (m *CampaignMutation) SetStartDate(t time.Time) {
+	m.start_date = &t
+}
+
+// StartDate returns the value of the "start_date" field in the mutation.
+func (m *CampaignMutation) StartDate() (r time.Time, exists bool) {
+	v := m.start_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartDate returns the old "start_date" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldStartDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartDate: %w", err)
+	}
+	return oldValue.StartDate, nil
+}
+
+// ClearStartDate clears the value of the "start_date" field.
+func (m *CampaignMutation) ClearStartDate() {
+	m.start_date = nil
+	m.clearedFields[campaign.FieldStartDate] = struct{}{}
+}
+
+// StartDateCleared returns if the "start_date" field was cleared in this mutation.
+func (m *CampaignMutation) StartDateCleared() bool {
+	_, ok := m.clearedFields[campaign.FieldStartDate]
+	return ok
+}
+
+// ResetStartDate resets all changes to the "start_date" field.
+func (m *CampaignMutation) ResetStartDate() {
+	m.start_date = nil
+	delete(m.clearedFields, campaign.FieldStartDate)
+}
+
+// SetEndDate sets the "end_date" field.
+func (m *CampaignMutation) SetEndDate(t time.Time) {
+	m.end_date = &t
+}
+
+// EndDate returns the value of the "end_date" field in the mutation.
+func (m *CampaignMutation) EndDate() (r time.Time, exists bool) {
+	v := m.end_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEndDate returns the old "end_date" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldEndDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEndDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEndDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEndDate: %w", err)
+	}
+	return oldValue.EndDate, nil
+}
+
+// ClearEndDate clears the value of the "end_date" field.
+func (m *CampaignMutation) ClearEndDate() {
+	m.end_date = nil
+	m.clearedFields[campaign.FieldEndDate] = struct{}{}
+}
+
+// EndDateCleared returns if the "end_date" field was cleared in this mutation.
+func (m *CampaignMutation) EndDateCleared() bool {
+	_, ok := m.clearedFields[campaign.FieldEndDate]
+	return ok
+}
+
+// ResetEndDate resets all changes to the "end_date" field.
+func (m *CampaignMutation) ResetEndDate() {
+	m.end_date = nil
+	delete(m.clearedFields, campaign.FieldEndDate)
+}
+
+// SetBudget sets the "budget" field.
+func (m *CampaignMutation) SetBudget(f float64) {
+	m.budget = &f
+	m.addbudget = nil
+}
+
+// Budget returns the value of the "budget" field in the mutation.
+func (m *CampaignMutation) Budget() (r float64, exists bool) {
+	v := m.budget
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBudget returns the old "budget" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldBudget(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBudget is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBudget requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBudget: %w", err)
+	}
+	return oldValue.Budget, nil
+}
+
+// AddBudget adds f to the "budget" field.
+func (m *CampaignMutation) AddBudget(f float64) {
+	if m.addbudget != nil {
+		*m.addbudget += f
+	} else {
+		m.addbudget = &f
+	}
+}
+
+// AddedBudget returns the value that was added to the "budget" field in this mutation.
+func (m *CampaignMutation) AddedBudget() (r float64, exists bool) {
+	v := m.addbudget
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearBudget clears the value of the "budget" field.
+func (m *CampaignMutation) ClearBudget() {
+	m.budget = nil
+	m.addbudget = nil
+	m.clearedFields[campaign.FieldBudget] = struct{}{}
+}
+
+// BudgetCleared returns if the "budget" field was cleared in this mutation.
+func (m *CampaignMutation) BudgetCleared() bool {
+	_, ok := m.clearedFields[campaign.FieldBudget]
+	return ok
+}
+
+// ResetBudget resets all changes to the "budget" field.
+func (m *CampaignMutation) ResetBudget() {
+	m.budget = nil
+	m.addbudget = nil
+	delete(m.clearedFields, campaign.FieldBudget)
+}
+
+// SetCurrency sets the "currency" field.
+func (m *CampaignMutation) SetCurrency(s string) {
+	m.currency = &s
+}
+
+// Currency returns the value of the "currency" field in the mutation.
+func (m *CampaignMutation) Currency() (r string, exists bool) {
+	v := m.currency
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCurrency returns the old "currency" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldCurrency(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCurrency is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCurrency requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCurrency: %w", err)
+	}
+	return oldValue.Currency, nil
+}
+
+// ResetCurrency resets all changes to the "currency" field.
+func (m *CampaignMutation) ResetCurrency() {
+	m.currency = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *CampaignMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *CampaignMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *CampaignMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *CampaignMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *CampaignMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Campaign entity.
+// If the Campaign object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CampaignMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *CampaignMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// ClearOrganization clears the "organization" edge to the Organization entity.
+func (m *CampaignMutation) ClearOrganization() {
+	m.clearedorganization = true
+	m.clearedFields[campaign.FieldOrganizationID] = struct{}{}
+}
+
+// OrganizationCleared reports if the "organization" edge to the Organization entity was cleared.
+func (m *CampaignMutation) OrganizationCleared() bool {
+	return m.OrganizationIDCleared() || m.clearedorganization
+}
+
+// OrganizationIDs returns the "organization" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OrganizationID instead. It exists only for internal usage by the builders.
+func (m *CampaignMutation) OrganizationIDs() (ids []uuid.UUID) {
+	if id := m.organization; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOrganization resets all changes to the "organization" edge.
+func (m *CampaignMutation) ResetOrganization() {
+	m.organization = nil
+	m.clearedorganization = false
+}
+
+// AddInfluencerIDs adds the "influencers" edge to the Influencer entity by ids.
+func (m *CampaignMutation) AddInfluencerIDs(ids ...uuid.UUID) {
+	if m.influencers == nil {
+		m.influencers = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.influencers[ids[i]] = struct{}{}
+	}
+}
+
+// ClearInfluencers clears the "influencers" edge to the Influencer entity.
+func (m *CampaignMutation) ClearInfluencers() {
+	m.clearedinfluencers = true
+}
+
+// InfluencersCleared reports if the "influencers" edge to the Influencer entity was cleared.
+func (m *CampaignMutation) InfluencersCleared() bool {
+	return m.clearedinfluencers
+}
+
+// RemoveInfluencerIDs removes the "influencers" edge to the Influencer entity by IDs.
+func (m *CampaignMutation) RemoveInfluencerIDs(ids ...uuid.UUID) {
+	if m.removedinfluencers == nil {
+		m.removedinfluencers = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.influencers, ids[i])
+		m.removedinfluencers[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedInfluencers returns the removed IDs of the "influencers" edge to the Influencer entity.
+func (m *CampaignMutation) RemovedInfluencersIDs() (ids []uuid.UUID) {
+	for id := range m.removedinfluencers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// InfluencersIDs returns the "influencers" edge IDs in the mutation.
+func (m *CampaignMutation) InfluencersIDs() (ids []uuid.UUID) {
+	for id := range m.influencers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetInfluencers resets all changes to the "influencers" edge.
+func (m *CampaignMutation) ResetInfluencers() {
+	m.influencers = nil
+	m.clearedinfluencers = false
+	m.removedinfluencers = nil
+}
+
+// Where appends a list predicates to the CampaignMutation builder.
+func (m *CampaignMutation) Where(ps ...predicate.Campaign) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CampaignMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CampaignMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Campaign, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CampaignMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CampaignMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Campaign).
+func (m *CampaignMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CampaignMutation) Fields() []string {
+	fields := make([]string, 0, 13)
+	if m.organization != nil {
+		fields = append(fields, campaign.FieldOrganizationID)
+	}
+	if m.name != nil {
+		fields = append(fields, campaign.FieldName)
+	}
+	if m.description != nil {
+		fields = append(fields, campaign.FieldDescription)
+	}
+	if m.brief != nil {
+		fields = append(fields, campaign.FieldBrief)
+	}
+	if m.deliverables != nil {
+		fields = append(fields, campaign.FieldDeliverables)
+	}
+	if m.key_messages != nil {
+		fields = append(fields, campaign.FieldKeyMessages)
+	}
+	if m.status != nil {
+		fields = append(fields, campaign.FieldStatus)
+	}
+	if m.start_date != nil {
+		fields = append(fields, campaign.FieldStartDate)
+	}
+	if m.end_date != nil {
+		fields = append(fields, campaign.FieldEndDate)
+	}
+	if m.budget != nil {
+		fields = append(fields, campaign.FieldBudget)
+	}
+	if m.currency != nil {
+		fields = append(fields, campaign.FieldCurrency)
+	}
+	if m.created_at != nil {
+		fields = append(fields, campaign.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, campaign.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CampaignMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case campaign.FieldOrganizationID:
+		return m.OrganizationID()
+	case campaign.FieldName:
+		return m.Name()
+	case campaign.FieldDescription:
+		return m.Description()
+	case campaign.FieldBrief:
+		return m.Brief()
+	case campaign.FieldDeliverables:
+		return m.Deliverables()
+	case campaign.FieldKeyMessages:
+		return m.KeyMessages()
+	case campaign.FieldStatus:
+		return m.Status()
+	case campaign.FieldStartDate:
+		return m.StartDate()
+	case campaign.FieldEndDate:
+		return m.EndDate()
+	case campaign.FieldBudget:
+		return m.Budget()
+	case campaign.FieldCurrency:
+		return m.Currency()
+	case campaign.FieldCreatedAt:
+		return m.CreatedAt()
+	case campaign.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CampaignMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case campaign.FieldOrganizationID:
+		return m.OldOrganizationID(ctx)
+	case campaign.FieldName:
+		return m.OldName(ctx)
+	case campaign.FieldDescription:
+		return m.OldDescription(ctx)
+	case campaign.FieldBrief:
+		return m.OldBrief(ctx)
+	case campaign.FieldDeliverables:
+		return m.OldDeliverables(ctx)
+	case campaign.FieldKeyMessages:
+		return m.OldKeyMessages(ctx)
+	case campaign.FieldStatus:
+		return m.OldStatus(ctx)
+	case campaign.FieldStartDate:
+		return m.OldStartDate(ctx)
+	case campaign.FieldEndDate:
+		return m.OldEndDate(ctx)
+	case campaign.FieldBudget:
+		return m.OldBudget(ctx)
+	case campaign.FieldCurrency:
+		return m.OldCurrency(ctx)
+	case campaign.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case campaign.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Campaign field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CampaignMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case campaign.FieldOrganizationID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOrganizationID(v)
+		return nil
+	case campaign.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case campaign.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case campaign.FieldBrief:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBrief(v)
+		return nil
+	case campaign.FieldDeliverables:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeliverables(v)
+		return nil
+	case campaign.FieldKeyMessages:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKeyMessages(v)
+		return nil
+	case campaign.FieldStatus:
+		v, ok := value.(campaign.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case campaign.FieldStartDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartDate(v)
+		return nil
+	case campaign.FieldEndDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEndDate(v)
+		return nil
+	case campaign.FieldBudget:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBudget(v)
+		return nil
+	case campaign.FieldCurrency:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCurrency(v)
+		return nil
+	case campaign.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case campaign.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Campaign field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CampaignMutation) AddedFields() []string {
+	var fields []string
+	if m.addbudget != nil {
+		fields = append(fields, campaign.FieldBudget)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CampaignMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case campaign.FieldBudget:
+		return m.AddedBudget()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CampaignMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case campaign.FieldBudget:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBudget(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Campaign numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CampaignMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(campaign.FieldOrganizationID) {
+		fields = append(fields, campaign.FieldOrganizationID)
+	}
+	if m.FieldCleared(campaign.FieldDescription) {
+		fields = append(fields, campaign.FieldDescription)
+	}
+	if m.FieldCleared(campaign.FieldBrief) {
+		fields = append(fields, campaign.FieldBrief)
+	}
+	if m.FieldCleared(campaign.FieldDeliverables) {
+		fields = append(fields, campaign.FieldDeliverables)
+	}
+	if m.FieldCleared(campaign.FieldKeyMessages) {
+		fields = append(fields, campaign.FieldKeyMessages)
+	}
+	if m.FieldCleared(campaign.FieldStartDate) {
+		fields = append(fields, campaign.FieldStartDate)
+	}
+	if m.FieldCleared(campaign.FieldEndDate) {
+		fields = append(fields, campaign.FieldEndDate)
+	}
+	if m.FieldCleared(campaign.FieldBudget) {
+		fields = append(fields, campaign.FieldBudget)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CampaignMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CampaignMutation) ClearField(name string) error {
+	switch name {
+	case campaign.FieldOrganizationID:
+		m.ClearOrganizationID()
+		return nil
+	case campaign.FieldDescription:
+		m.ClearDescription()
+		return nil
+	case campaign.FieldBrief:
+		m.ClearBrief()
+		return nil
+	case campaign.FieldDeliverables:
+		m.ClearDeliverables()
+		return nil
+	case campaign.FieldKeyMessages:
+		m.ClearKeyMessages()
+		return nil
+	case campaign.FieldStartDate:
+		m.ClearStartDate()
+		return nil
+	case campaign.FieldEndDate:
+		m.ClearEndDate()
+		return nil
+	case campaign.FieldBudget:
+		m.ClearBudget()
+		return nil
+	}
+	return fmt.Errorf("unknown Campaign nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CampaignMutation) ResetField(name string) error {
+	switch name {
+	case campaign.FieldOrganizationID:
+		m.ResetOrganizationID()
+		return nil
+	case campaign.FieldName:
+		m.ResetName()
+		return nil
+	case campaign.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case campaign.FieldBrief:
+		m.ResetBrief()
+		return nil
+	case campaign.FieldDeliverables:
+		m.ResetDeliverables()
+		return nil
+	case campaign.FieldKeyMessages:
+		m.ResetKeyMessages()
+		return nil
+	case campaign.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case campaign.FieldStartDate:
+		m.ResetStartDate()
+		return nil
+	case campaign.FieldEndDate:
+		m.ResetEndDate()
+		return nil
+	case campaign.FieldBudget:
+		m.ResetBudget()
+		return nil
+	case campaign.FieldCurrency:
+		m.ResetCurrency()
+		return nil
+	case campaign.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case campaign.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Campaign field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CampaignMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.organization != nil {
+		edges = append(edges, campaign.EdgeOrganization)
+	}
+	if m.influencers != nil {
+		edges = append(edges, campaign.EdgeInfluencers)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CampaignMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case campaign.EdgeOrganization:
+		if id := m.organization; id != nil {
+			return []ent.Value{*id}
+		}
+	case campaign.EdgeInfluencers:
+		ids := make([]ent.Value, 0, len(m.influencers))
+		for id := range m.influencers {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CampaignMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.removedinfluencers != nil {
+		edges = append(edges, campaign.EdgeInfluencers)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CampaignMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case campaign.EdgeInfluencers:
+		ids := make([]ent.Value, 0, len(m.removedinfluencers))
+		for id := range m.removedinfluencers {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CampaignMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedorganization {
+		edges = append(edges, campaign.EdgeOrganization)
+	}
+	if m.clearedinfluencers {
+		edges = append(edges, campaign.EdgeInfluencers)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CampaignMutation) EdgeCleared(name string) bool {
+	switch name {
+	case campaign.EdgeOrganization:
+		return m.clearedorganization
+	case campaign.EdgeInfluencers:
+		return m.clearedinfluencers
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CampaignMutation) ClearEdge(name string) error {
+	switch name {
+	case campaign.EdgeOrganization:
+		m.ClearOrganization()
+		return nil
+	}
+	return fmt.Errorf("unknown Campaign unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CampaignMutation) ResetEdge(name string) error {
+	switch name {
+	case campaign.EdgeOrganization:
+		m.ResetOrganization()
+		return nil
+	case campaign.EdgeInfluencers:
+		m.ResetInfluencers()
+		return nil
+	}
+	return fmt.Errorf("unknown Campaign edge %s", name)
+}
+
+// InfluencerMutation represents an operation that mutates the Influencer nodes in the graph.
+type InfluencerMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *uuid.UUID
+	name                    *string
+	email                   *string
+	phone                   *string
+	instagram_handle        *string
+	address                 *string
+	city                    *string
+	state                   *string
+	pincode                 *string
+	status                  *influencer.Status
+	payment_amount          *float64
+	addpayment_amount       *float64
+	payment_status          *influencer.PaymentStatus
+	upi_id                  *string
+	product_tracking_number *string
+	content_draft_link      *string
+	live_post_link          *string
+	likes_count             *int
+	addlikes_count          *int
+	comments_count          *int
+	addcomments_count       *int
+	product_sent_date       *time.Time
+	content_submitted_date  *time.Time
+	content_approved_date   *time.Time
+	content_live_date       *time.Time
+	payment_date            *time.Time
+	created_at              *time.Time
+	updated_at              *time.Time
+	clearedFields           map[string]struct{}
+	campaign                *uuid.UUID
+	clearedcampaign         bool
+	done                    bool
+	oldValue                func(context.Context) (*Influencer, error)
+	predicates              []predicate.Influencer
+}
+
+var _ ent.Mutation = (*InfluencerMutation)(nil)
+
+// influencerOption allows management of the mutation configuration using functional options.
+type influencerOption func(*InfluencerMutation)
+
+// newInfluencerMutation creates new mutation for the Influencer entity.
+func newInfluencerMutation(c config, op Op, opts ...influencerOption) *InfluencerMutation {
+	m := &InfluencerMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeInfluencer,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withInfluencerID sets the ID field of the mutation.
+func withInfluencerID(id uuid.UUID) influencerOption {
+	return func(m *InfluencerMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Influencer
+		)
+		m.oldValue = func(ctx context.Context) (*Influencer, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Influencer.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withInfluencer sets the old Influencer of the mutation.
+func withInfluencer(node *Influencer) influencerOption {
+	return func(m *InfluencerMutation) {
+		m.oldValue = func(context.Context) (*Influencer, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m InfluencerMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m InfluencerMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("generated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Influencer entities.
+func (m *InfluencerMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *InfluencerMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *InfluencerMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Influencer.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCampaignID sets the "campaign_id" field.
+func (m *InfluencerMutation) SetCampaignID(u uuid.UUID) {
+	m.campaign = &u
+}
+
+// CampaignID returns the value of the "campaign_id" field in the mutation.
+func (m *InfluencerMutation) CampaignID() (r uuid.UUID, exists bool) {
+	v := m.campaign
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCampaignID returns the old "campaign_id" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldCampaignID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCampaignID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCampaignID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCampaignID: %w", err)
+	}
+	return oldValue.CampaignID, nil
+}
+
+// ClearCampaignID clears the value of the "campaign_id" field.
+func (m *InfluencerMutation) ClearCampaignID() {
+	m.campaign = nil
+	m.clearedFields[influencer.FieldCampaignID] = struct{}{}
+}
+
+// CampaignIDCleared returns if the "campaign_id" field was cleared in this mutation.
+func (m *InfluencerMutation) CampaignIDCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldCampaignID]
+	return ok
+}
+
+// ResetCampaignID resets all changes to the "campaign_id" field.
+func (m *InfluencerMutation) ResetCampaignID() {
+	m.campaign = nil
+	delete(m.clearedFields, influencer.FieldCampaignID)
+}
+
+// SetName sets the "name" field.
+func (m *InfluencerMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *InfluencerMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *InfluencerMutation) ResetName() {
+	m.name = nil
+}
+
+// SetEmail sets the "email" field.
+func (m *InfluencerMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *InfluencerMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ClearEmail clears the value of the "email" field.
+func (m *InfluencerMutation) ClearEmail() {
+	m.email = nil
+	m.clearedFields[influencer.FieldEmail] = struct{}{}
+}
+
+// EmailCleared returns if the "email" field was cleared in this mutation.
+func (m *InfluencerMutation) EmailCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldEmail]
+	return ok
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *InfluencerMutation) ResetEmail() {
+	m.email = nil
+	delete(m.clearedFields, influencer.FieldEmail)
+}
+
+// SetPhone sets the "phone" field.
+func (m *InfluencerMutation) SetPhone(s string) {
+	m.phone = &s
+}
+
+// Phone returns the value of the "phone" field in the mutation.
+func (m *InfluencerMutation) Phone() (r string, exists bool) {
+	v := m.phone
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPhone returns the old "phone" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldPhone(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPhone is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPhone requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPhone: %w", err)
+	}
+	return oldValue.Phone, nil
+}
+
+// ClearPhone clears the value of the "phone" field.
+func (m *InfluencerMutation) ClearPhone() {
+	m.phone = nil
+	m.clearedFields[influencer.FieldPhone] = struct{}{}
+}
+
+// PhoneCleared returns if the "phone" field was cleared in this mutation.
+func (m *InfluencerMutation) PhoneCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldPhone]
+	return ok
+}
+
+// ResetPhone resets all changes to the "phone" field.
+func (m *InfluencerMutation) ResetPhone() {
+	m.phone = nil
+	delete(m.clearedFields, influencer.FieldPhone)
+}
+
+// SetInstagramHandle sets the "instagram_handle" field.
+func (m *InfluencerMutation) SetInstagramHandle(s string) {
+	m.instagram_handle = &s
+}
+
+// InstagramHandle returns the value of the "instagram_handle" field in the mutation.
+func (m *InfluencerMutation) InstagramHandle() (r string, exists bool) {
+	v := m.instagram_handle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstagramHandle returns the old "instagram_handle" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldInstagramHandle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstagramHandle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstagramHandle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstagramHandle: %w", err)
+	}
+	return oldValue.InstagramHandle, nil
+}
+
+// ClearInstagramHandle clears the value of the "instagram_handle" field.
+func (m *InfluencerMutation) ClearInstagramHandle() {
+	m.instagram_handle = nil
+	m.clearedFields[influencer.FieldInstagramHandle] = struct{}{}
+}
+
+// InstagramHandleCleared returns if the "instagram_handle" field was cleared in this mutation.
+func (m *InfluencerMutation) InstagramHandleCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldInstagramHandle]
+	return ok
+}
+
+// ResetInstagramHandle resets all changes to the "instagram_handle" field.
+func (m *InfluencerMutation) ResetInstagramHandle() {
+	m.instagram_handle = nil
+	delete(m.clearedFields, influencer.FieldInstagramHandle)
+}
+
+// SetAddress sets the "address" field.
+func (m *InfluencerMutation) SetAddress(s string) {
+	m.address = &s
+}
+
+// Address returns the value of the "address" field in the mutation.
+func (m *InfluencerMutation) Address() (r string, exists bool) {
+	v := m.address
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddress returns the old "address" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldAddress(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddress is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddress: %w", err)
+	}
+	return oldValue.Address, nil
+}
+
+// ClearAddress clears the value of the "address" field.
+func (m *InfluencerMutation) ClearAddress() {
+	m.address = nil
+	m.clearedFields[influencer.FieldAddress] = struct{}{}
+}
+
+// AddressCleared returns if the "address" field was cleared in this mutation.
+func (m *InfluencerMutation) AddressCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldAddress]
+	return ok
+}
+
+// ResetAddress resets all changes to the "address" field.
+func (m *InfluencerMutation) ResetAddress() {
+	m.address = nil
+	delete(m.clearedFields, influencer.FieldAddress)
+}
+
+// SetCity sets the "city" field.
+func (m *InfluencerMutation) SetCity(s string) {
+	m.city = &s
+}
+
+// City returns the value of the "city" field in the mutation.
+func (m *InfluencerMutation) City() (r string, exists bool) {
+	v := m.city
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCity returns the old "city" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldCity(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCity is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCity requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCity: %w", err)
+	}
+	return oldValue.City, nil
+}
+
+// ClearCity clears the value of the "city" field.
+func (m *InfluencerMutation) ClearCity() {
+	m.city = nil
+	m.clearedFields[influencer.FieldCity] = struct{}{}
+}
+
+// CityCleared returns if the "city" field was cleared in this mutation.
+func (m *InfluencerMutation) CityCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldCity]
+	return ok
+}
+
+// ResetCity resets all changes to the "city" field.
+func (m *InfluencerMutation) ResetCity() {
+	m.city = nil
+	delete(m.clearedFields, influencer.FieldCity)
+}
+
+// SetState sets the "state" field.
+func (m *InfluencerMutation) SetState(s string) {
+	m.state = &s
+}
+
+// State returns the value of the "state" field in the mutation.
+func (m *InfluencerMutation) State() (r string, exists bool) {
+	v := m.state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldState returns the old "state" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldState(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldState: %w", err)
+	}
+	return oldValue.State, nil
+}
+
+// ClearState clears the value of the "state" field.
+func (m *InfluencerMutation) ClearState() {
+	m.state = nil
+	m.clearedFields[influencer.FieldState] = struct{}{}
+}
+
+// StateCleared returns if the "state" field was cleared in this mutation.
+func (m *InfluencerMutation) StateCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldState]
+	return ok
+}
+
+// ResetState resets all changes to the "state" field.
+func (m *InfluencerMutation) ResetState() {
+	m.state = nil
+	delete(m.clearedFields, influencer.FieldState)
+}
+
+// SetPincode sets the "pincode" field.
+func (m *InfluencerMutation) SetPincode(s string) {
+	m.pincode = &s
+}
+
+// Pincode returns the value of the "pincode" field in the mutation.
+func (m *InfluencerMutation) Pincode() (r string, exists bool) {
+	v := m.pincode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPincode returns the old "pincode" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldPincode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPincode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPincode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPincode: %w", err)
+	}
+	return oldValue.Pincode, nil
+}
+
+// ClearPincode clears the value of the "pincode" field.
+func (m *InfluencerMutation) ClearPincode() {
+	m.pincode = nil
+	m.clearedFields[influencer.FieldPincode] = struct{}{}
+}
+
+// PincodeCleared returns if the "pincode" field was cleared in this mutation.
+func (m *InfluencerMutation) PincodeCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldPincode]
+	return ok
+}
+
+// ResetPincode resets all changes to the "pincode" field.
+func (m *InfluencerMutation) ResetPincode() {
+	m.pincode = nil
+	delete(m.clearedFields, influencer.FieldPincode)
+}
+
+// SetStatus sets the "status" field.
+func (m *InfluencerMutation) SetStatus(i influencer.Status) {
+	m.status = &i
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *InfluencerMutation) Status() (r influencer.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldStatus(ctx context.Context) (v influencer.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *InfluencerMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetPaymentAmount sets the "payment_amount" field.
+func (m *InfluencerMutation) SetPaymentAmount(f float64) {
+	m.payment_amount = &f
+	m.addpayment_amount = nil
+}
+
+// PaymentAmount returns the value of the "payment_amount" field in the mutation.
+func (m *InfluencerMutation) PaymentAmount() (r float64, exists bool) {
+	v := m.payment_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaymentAmount returns the old "payment_amount" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldPaymentAmount(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaymentAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaymentAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaymentAmount: %w", err)
+	}
+	return oldValue.PaymentAmount, nil
+}
+
+// AddPaymentAmount adds f to the "payment_amount" field.
+func (m *InfluencerMutation) AddPaymentAmount(f float64) {
+	if m.addpayment_amount != nil {
+		*m.addpayment_amount += f
+	} else {
+		m.addpayment_amount = &f
+	}
+}
+
+// AddedPaymentAmount returns the value that was added to the "payment_amount" field in this mutation.
+func (m *InfluencerMutation) AddedPaymentAmount() (r float64, exists bool) {
+	v := m.addpayment_amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearPaymentAmount clears the value of the "payment_amount" field.
+func (m *InfluencerMutation) ClearPaymentAmount() {
+	m.payment_amount = nil
+	m.addpayment_amount = nil
+	m.clearedFields[influencer.FieldPaymentAmount] = struct{}{}
+}
+
+// PaymentAmountCleared returns if the "payment_amount" field was cleared in this mutation.
+func (m *InfluencerMutation) PaymentAmountCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldPaymentAmount]
+	return ok
+}
+
+// ResetPaymentAmount resets all changes to the "payment_amount" field.
+func (m *InfluencerMutation) ResetPaymentAmount() {
+	m.payment_amount = nil
+	m.addpayment_amount = nil
+	delete(m.clearedFields, influencer.FieldPaymentAmount)
+}
+
+// SetPaymentStatus sets the "payment_status" field.
+func (m *InfluencerMutation) SetPaymentStatus(is influencer.PaymentStatus) {
+	m.payment_status = &is
+}
+
+// PaymentStatus returns the value of the "payment_status" field in the mutation.
+func (m *InfluencerMutation) PaymentStatus() (r influencer.PaymentStatus, exists bool) {
+	v := m.payment_status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaymentStatus returns the old "payment_status" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldPaymentStatus(ctx context.Context) (v influencer.PaymentStatus, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaymentStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaymentStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaymentStatus: %w", err)
+	}
+	return oldValue.PaymentStatus, nil
+}
+
+// ResetPaymentStatus resets all changes to the "payment_status" field.
+func (m *InfluencerMutation) ResetPaymentStatus() {
+	m.payment_status = nil
+}
+
+// SetUpiID sets the "upi_id" field.
+func (m *InfluencerMutation) SetUpiID(s string) {
+	m.upi_id = &s
+}
+
+// UpiID returns the value of the "upi_id" field in the mutation.
+func (m *InfluencerMutation) UpiID() (r string, exists bool) {
+	v := m.upi_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpiID returns the old "upi_id" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldUpiID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpiID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpiID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpiID: %w", err)
+	}
+	return oldValue.UpiID, nil
+}
+
+// ClearUpiID clears the value of the "upi_id" field.
+func (m *InfluencerMutation) ClearUpiID() {
+	m.upi_id = nil
+	m.clearedFields[influencer.FieldUpiID] = struct{}{}
+}
+
+// UpiIDCleared returns if the "upi_id" field was cleared in this mutation.
+func (m *InfluencerMutation) UpiIDCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldUpiID]
+	return ok
+}
+
+// ResetUpiID resets all changes to the "upi_id" field.
+func (m *InfluencerMutation) ResetUpiID() {
+	m.upi_id = nil
+	delete(m.clearedFields, influencer.FieldUpiID)
+}
+
+// SetProductTrackingNumber sets the "product_tracking_number" field.
+func (m *InfluencerMutation) SetProductTrackingNumber(s string) {
+	m.product_tracking_number = &s
+}
+
+// ProductTrackingNumber returns the value of the "product_tracking_number" field in the mutation.
+func (m *InfluencerMutation) ProductTrackingNumber() (r string, exists bool) {
+	v := m.product_tracking_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProductTrackingNumber returns the old "product_tracking_number" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldProductTrackingNumber(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProductTrackingNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProductTrackingNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProductTrackingNumber: %w", err)
+	}
+	return oldValue.ProductTrackingNumber, nil
+}
+
+// ClearProductTrackingNumber clears the value of the "product_tracking_number" field.
+func (m *InfluencerMutation) ClearProductTrackingNumber() {
+	m.product_tracking_number = nil
+	m.clearedFields[influencer.FieldProductTrackingNumber] = struct{}{}
+}
+
+// ProductTrackingNumberCleared returns if the "product_tracking_number" field was cleared in this mutation.
+func (m *InfluencerMutation) ProductTrackingNumberCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldProductTrackingNumber]
+	return ok
+}
+
+// ResetProductTrackingNumber resets all changes to the "product_tracking_number" field.
+func (m *InfluencerMutation) ResetProductTrackingNumber() {
+	m.product_tracking_number = nil
+	delete(m.clearedFields, influencer.FieldProductTrackingNumber)
+}
+
+// SetContentDraftLink sets the "content_draft_link" field.
+func (m *InfluencerMutation) SetContentDraftLink(s string) {
+	m.content_draft_link = &s
+}
+
+// ContentDraftLink returns the value of the "content_draft_link" field in the mutation.
+func (m *InfluencerMutation) ContentDraftLink() (r string, exists bool) {
+	v := m.content_draft_link
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentDraftLink returns the old "content_draft_link" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldContentDraftLink(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentDraftLink is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentDraftLink requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentDraftLink: %w", err)
+	}
+	return oldValue.ContentDraftLink, nil
+}
+
+// ClearContentDraftLink clears the value of the "content_draft_link" field.
+func (m *InfluencerMutation) ClearContentDraftLink() {
+	m.content_draft_link = nil
+	m.clearedFields[influencer.FieldContentDraftLink] = struct{}{}
+}
+
+// ContentDraftLinkCleared returns if the "content_draft_link" field was cleared in this mutation.
+func (m *InfluencerMutation) ContentDraftLinkCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldContentDraftLink]
+	return ok
+}
+
+// ResetContentDraftLink resets all changes to the "content_draft_link" field.
+func (m *InfluencerMutation) ResetContentDraftLink() {
+	m.content_draft_link = nil
+	delete(m.clearedFields, influencer.FieldContentDraftLink)
+}
+
+// SetLivePostLink sets the "live_post_link" field.
+func (m *InfluencerMutation) SetLivePostLink(s string) {
+	m.live_post_link = &s
+}
+
+// LivePostLink returns the value of the "live_post_link" field in the mutation.
+func (m *InfluencerMutation) LivePostLink() (r string, exists bool) {
+	v := m.live_post_link
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLivePostLink returns the old "live_post_link" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldLivePostLink(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLivePostLink is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLivePostLink requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLivePostLink: %w", err)
+	}
+	return oldValue.LivePostLink, nil
+}
+
+// ClearLivePostLink clears the value of the "live_post_link" field.
+func (m *InfluencerMutation) ClearLivePostLink() {
+	m.live_post_link = nil
+	m.clearedFields[influencer.FieldLivePostLink] = struct{}{}
+}
+
+// LivePostLinkCleared returns if the "live_post_link" field was cleared in this mutation.
+func (m *InfluencerMutation) LivePostLinkCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldLivePostLink]
+	return ok
+}
+
+// ResetLivePostLink resets all changes to the "live_post_link" field.
+func (m *InfluencerMutation) ResetLivePostLink() {
+	m.live_post_link = nil
+	delete(m.clearedFields, influencer.FieldLivePostLink)
+}
+
+// SetLikesCount sets the "likes_count" field.
+func (m *InfluencerMutation) SetLikesCount(i int) {
+	m.likes_count = &i
+	m.addlikes_count = nil
+}
+
+// LikesCount returns the value of the "likes_count" field in the mutation.
+func (m *InfluencerMutation) LikesCount() (r int, exists bool) {
+	v := m.likes_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLikesCount returns the old "likes_count" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldLikesCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLikesCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLikesCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLikesCount: %w", err)
+	}
+	return oldValue.LikesCount, nil
+}
+
+// AddLikesCount adds i to the "likes_count" field.
+func (m *InfluencerMutation) AddLikesCount(i int) {
+	if m.addlikes_count != nil {
+		*m.addlikes_count += i
+	} else {
+		m.addlikes_count = &i
+	}
+}
+
+// AddedLikesCount returns the value that was added to the "likes_count" field in this mutation.
+func (m *InfluencerMutation) AddedLikesCount() (r int, exists bool) {
+	v := m.addlikes_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLikesCount clears the value of the "likes_count" field.
+func (m *InfluencerMutation) ClearLikesCount() {
+	m.likes_count = nil
+	m.addlikes_count = nil
+	m.clearedFields[influencer.FieldLikesCount] = struct{}{}
+}
+
+// LikesCountCleared returns if the "likes_count" field was cleared in this mutation.
+func (m *InfluencerMutation) LikesCountCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldLikesCount]
+	return ok
+}
+
+// ResetLikesCount resets all changes to the "likes_count" field.
+func (m *InfluencerMutation) ResetLikesCount() {
+	m.likes_count = nil
+	m.addlikes_count = nil
+	delete(m.clearedFields, influencer.FieldLikesCount)
+}
+
+// SetCommentsCount sets the "comments_count" field.
+func (m *InfluencerMutation) SetCommentsCount(i int) {
+	m.comments_count = &i
+	m.addcomments_count = nil
+}
+
+// CommentsCount returns the value of the "comments_count" field in the mutation.
+func (m *InfluencerMutation) CommentsCount() (r int, exists bool) {
+	v := m.comments_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCommentsCount returns the old "comments_count" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldCommentsCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCommentsCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCommentsCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCommentsCount: %w", err)
+	}
+	return oldValue.CommentsCount, nil
+}
+
+// AddCommentsCount adds i to the "comments_count" field.
+func (m *InfluencerMutation) AddCommentsCount(i int) {
+	if m.addcomments_count != nil {
+		*m.addcomments_count += i
+	} else {
+		m.addcomments_count = &i
+	}
+}
+
+// AddedCommentsCount returns the value that was added to the "comments_count" field in this mutation.
+func (m *InfluencerMutation) AddedCommentsCount() (r int, exists bool) {
+	v := m.addcomments_count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearCommentsCount clears the value of the "comments_count" field.
+func (m *InfluencerMutation) ClearCommentsCount() {
+	m.comments_count = nil
+	m.addcomments_count = nil
+	m.clearedFields[influencer.FieldCommentsCount] = struct{}{}
+}
+
+// CommentsCountCleared returns if the "comments_count" field was cleared in this mutation.
+func (m *InfluencerMutation) CommentsCountCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldCommentsCount]
+	return ok
+}
+
+// ResetCommentsCount resets all changes to the "comments_count" field.
+func (m *InfluencerMutation) ResetCommentsCount() {
+	m.comments_count = nil
+	m.addcomments_count = nil
+	delete(m.clearedFields, influencer.FieldCommentsCount)
+}
+
+// SetProductSentDate sets the "product_sent_date" field.
+func (m *InfluencerMutation) SetProductSentDate(t time.Time) {
+	m.product_sent_date = &t
+}
+
+// ProductSentDate returns the value of the "product_sent_date" field in the mutation.
+func (m *InfluencerMutation) ProductSentDate() (r time.Time, exists bool) {
+	v := m.product_sent_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProductSentDate returns the old "product_sent_date" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldProductSentDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProductSentDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProductSentDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProductSentDate: %w", err)
+	}
+	return oldValue.ProductSentDate, nil
+}
+
+// ClearProductSentDate clears the value of the "product_sent_date" field.
+func (m *InfluencerMutation) ClearProductSentDate() {
+	m.product_sent_date = nil
+	m.clearedFields[influencer.FieldProductSentDate] = struct{}{}
+}
+
+// ProductSentDateCleared returns if the "product_sent_date" field was cleared in this mutation.
+func (m *InfluencerMutation) ProductSentDateCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldProductSentDate]
+	return ok
+}
+
+// ResetProductSentDate resets all changes to the "product_sent_date" field.
+func (m *InfluencerMutation) ResetProductSentDate() {
+	m.product_sent_date = nil
+	delete(m.clearedFields, influencer.FieldProductSentDate)
+}
+
+// SetContentSubmittedDate sets the "content_submitted_date" field.
+func (m *InfluencerMutation) SetContentSubmittedDate(t time.Time) {
+	m.content_submitted_date = &t
+}
+
+// ContentSubmittedDate returns the value of the "content_submitted_date" field in the mutation.
+func (m *InfluencerMutation) ContentSubmittedDate() (r time.Time, exists bool) {
+	v := m.content_submitted_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentSubmittedDate returns the old "content_submitted_date" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldContentSubmittedDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentSubmittedDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentSubmittedDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentSubmittedDate: %w", err)
+	}
+	return oldValue.ContentSubmittedDate, nil
+}
+
+// ClearContentSubmittedDate clears the value of the "content_submitted_date" field.
+func (m *InfluencerMutation) ClearContentSubmittedDate() {
+	m.content_submitted_date = nil
+	m.clearedFields[influencer.FieldContentSubmittedDate] = struct{}{}
+}
+
+// ContentSubmittedDateCleared returns if the "content_submitted_date" field was cleared in this mutation.
+func (m *InfluencerMutation) ContentSubmittedDateCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldContentSubmittedDate]
+	return ok
+}
+
+// ResetContentSubmittedDate resets all changes to the "content_submitted_date" field.
+func (m *InfluencerMutation) ResetContentSubmittedDate() {
+	m.content_submitted_date = nil
+	delete(m.clearedFields, influencer.FieldContentSubmittedDate)
+}
+
+// SetContentApprovedDate sets the "content_approved_date" field.
+func (m *InfluencerMutation) SetContentApprovedDate(t time.Time) {
+	m.content_approved_date = &t
+}
+
+// ContentApprovedDate returns the value of the "content_approved_date" field in the mutation.
+func (m *InfluencerMutation) ContentApprovedDate() (r time.Time, exists bool) {
+	v := m.content_approved_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentApprovedDate returns the old "content_approved_date" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldContentApprovedDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentApprovedDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentApprovedDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentApprovedDate: %w", err)
+	}
+	return oldValue.ContentApprovedDate, nil
+}
+
+// ClearContentApprovedDate clears the value of the "content_approved_date" field.
+func (m *InfluencerMutation) ClearContentApprovedDate() {
+	m.content_approved_date = nil
+	m.clearedFields[influencer.FieldContentApprovedDate] = struct{}{}
+}
+
+// ContentApprovedDateCleared returns if the "content_approved_date" field was cleared in this mutation.
+func (m *InfluencerMutation) ContentApprovedDateCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldContentApprovedDate]
+	return ok
+}
+
+// ResetContentApprovedDate resets all changes to the "content_approved_date" field.
+func (m *InfluencerMutation) ResetContentApprovedDate() {
+	m.content_approved_date = nil
+	delete(m.clearedFields, influencer.FieldContentApprovedDate)
+}
+
+// SetContentLiveDate sets the "content_live_date" field.
+func (m *InfluencerMutation) SetContentLiveDate(t time.Time) {
+	m.content_live_date = &t
+}
+
+// ContentLiveDate returns the value of the "content_live_date" field in the mutation.
+func (m *InfluencerMutation) ContentLiveDate() (r time.Time, exists bool) {
+	v := m.content_live_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentLiveDate returns the old "content_live_date" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldContentLiveDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentLiveDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentLiveDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentLiveDate: %w", err)
+	}
+	return oldValue.ContentLiveDate, nil
+}
+
+// ClearContentLiveDate clears the value of the "content_live_date" field.
+func (m *InfluencerMutation) ClearContentLiveDate() {
+	m.content_live_date = nil
+	m.clearedFields[influencer.FieldContentLiveDate] = struct{}{}
+}
+
+// ContentLiveDateCleared returns if the "content_live_date" field was cleared in this mutation.
+func (m *InfluencerMutation) ContentLiveDateCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldContentLiveDate]
+	return ok
+}
+
+// ResetContentLiveDate resets all changes to the "content_live_date" field.
+func (m *InfluencerMutation) ResetContentLiveDate() {
+	m.content_live_date = nil
+	delete(m.clearedFields, influencer.FieldContentLiveDate)
+}
+
+// SetPaymentDate sets the "payment_date" field.
+func (m *InfluencerMutation) SetPaymentDate(t time.Time) {
+	m.payment_date = &t
+}
+
+// PaymentDate returns the value of the "payment_date" field in the mutation.
+func (m *InfluencerMutation) PaymentDate() (r time.Time, exists bool) {
+	v := m.payment_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPaymentDate returns the old "payment_date" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldPaymentDate(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPaymentDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPaymentDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPaymentDate: %w", err)
+	}
+	return oldValue.PaymentDate, nil
+}
+
+// ClearPaymentDate clears the value of the "payment_date" field.
+func (m *InfluencerMutation) ClearPaymentDate() {
+	m.payment_date = nil
+	m.clearedFields[influencer.FieldPaymentDate] = struct{}{}
+}
+
+// PaymentDateCleared returns if the "payment_date" field was cleared in this mutation.
+func (m *InfluencerMutation) PaymentDateCleared() bool {
+	_, ok := m.clearedFields[influencer.FieldPaymentDate]
+	return ok
+}
+
+// ResetPaymentDate resets all changes to the "payment_date" field.
+func (m *InfluencerMutation) ResetPaymentDate() {
+	m.payment_date = nil
+	delete(m.clearedFields, influencer.FieldPaymentDate)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *InfluencerMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *InfluencerMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *InfluencerMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *InfluencerMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *InfluencerMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Influencer entity.
+// If the Influencer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InfluencerMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *InfluencerMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// ClearCampaign clears the "campaign" edge to the Campaign entity.
+func (m *InfluencerMutation) ClearCampaign() {
+	m.clearedcampaign = true
+	m.clearedFields[influencer.FieldCampaignID] = struct{}{}
+}
+
+// CampaignCleared reports if the "campaign" edge to the Campaign entity was cleared.
+func (m *InfluencerMutation) CampaignCleared() bool {
+	return m.CampaignIDCleared() || m.clearedcampaign
+}
+
+// CampaignIDs returns the "campaign" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CampaignID instead. It exists only for internal usage by the builders.
+func (m *InfluencerMutation) CampaignIDs() (ids []uuid.UUID) {
+	if id := m.campaign; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCampaign resets all changes to the "campaign" edge.
+func (m *InfluencerMutation) ResetCampaign() {
+	m.campaign = nil
+	m.clearedcampaign = false
+}
+
+// Where appends a list predicates to the InfluencerMutation builder.
+func (m *InfluencerMutation) Where(ps ...predicate.Influencer) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the InfluencerMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *InfluencerMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Influencer, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *InfluencerMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *InfluencerMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Influencer).
+func (m *InfluencerMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *InfluencerMutation) Fields() []string {
+	fields := make([]string, 0, 25)
+	if m.campaign != nil {
+		fields = append(fields, influencer.FieldCampaignID)
+	}
+	if m.name != nil {
+		fields = append(fields, influencer.FieldName)
+	}
+	if m.email != nil {
+		fields = append(fields, influencer.FieldEmail)
+	}
+	if m.phone != nil {
+		fields = append(fields, influencer.FieldPhone)
+	}
+	if m.instagram_handle != nil {
+		fields = append(fields, influencer.FieldInstagramHandle)
+	}
+	if m.address != nil {
+		fields = append(fields, influencer.FieldAddress)
+	}
+	if m.city != nil {
+		fields = append(fields, influencer.FieldCity)
+	}
+	if m.state != nil {
+		fields = append(fields, influencer.FieldState)
+	}
+	if m.pincode != nil {
+		fields = append(fields, influencer.FieldPincode)
+	}
+	if m.status != nil {
+		fields = append(fields, influencer.FieldStatus)
+	}
+	if m.payment_amount != nil {
+		fields = append(fields, influencer.FieldPaymentAmount)
+	}
+	if m.payment_status != nil {
+		fields = append(fields, influencer.FieldPaymentStatus)
+	}
+	if m.upi_id != nil {
+		fields = append(fields, influencer.FieldUpiID)
+	}
+	if m.product_tracking_number != nil {
+		fields = append(fields, influencer.FieldProductTrackingNumber)
+	}
+	if m.content_draft_link != nil {
+		fields = append(fields, influencer.FieldContentDraftLink)
+	}
+	if m.live_post_link != nil {
+		fields = append(fields, influencer.FieldLivePostLink)
+	}
+	if m.likes_count != nil {
+		fields = append(fields, influencer.FieldLikesCount)
+	}
+	if m.comments_count != nil {
+		fields = append(fields, influencer.FieldCommentsCount)
+	}
+	if m.product_sent_date != nil {
+		fields = append(fields, influencer.FieldProductSentDate)
+	}
+	if m.content_submitted_date != nil {
+		fields = append(fields, influencer.FieldContentSubmittedDate)
+	}
+	if m.content_approved_date != nil {
+		fields = append(fields, influencer.FieldContentApprovedDate)
+	}
+	if m.content_live_date != nil {
+		fields = append(fields, influencer.FieldContentLiveDate)
+	}
+	if m.payment_date != nil {
+		fields = append(fields, influencer.FieldPaymentDate)
+	}
+	if m.created_at != nil {
+		fields = append(fields, influencer.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, influencer.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *InfluencerMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case influencer.FieldCampaignID:
+		return m.CampaignID()
+	case influencer.FieldName:
+		return m.Name()
+	case influencer.FieldEmail:
+		return m.Email()
+	case influencer.FieldPhone:
+		return m.Phone()
+	case influencer.FieldInstagramHandle:
+		return m.InstagramHandle()
+	case influencer.FieldAddress:
+		return m.Address()
+	case influencer.FieldCity:
+		return m.City()
+	case influencer.FieldState:
+		return m.State()
+	case influencer.FieldPincode:
+		return m.Pincode()
+	case influencer.FieldStatus:
+		return m.Status()
+	case influencer.FieldPaymentAmount:
+		return m.PaymentAmount()
+	case influencer.FieldPaymentStatus:
+		return m.PaymentStatus()
+	case influencer.FieldUpiID:
+		return m.UpiID()
+	case influencer.FieldProductTrackingNumber:
+		return m.ProductTrackingNumber()
+	case influencer.FieldContentDraftLink:
+		return m.ContentDraftLink()
+	case influencer.FieldLivePostLink:
+		return m.LivePostLink()
+	case influencer.FieldLikesCount:
+		return m.LikesCount()
+	case influencer.FieldCommentsCount:
+		return m.CommentsCount()
+	case influencer.FieldProductSentDate:
+		return m.ProductSentDate()
+	case influencer.FieldContentSubmittedDate:
+		return m.ContentSubmittedDate()
+	case influencer.FieldContentApprovedDate:
+		return m.ContentApprovedDate()
+	case influencer.FieldContentLiveDate:
+		return m.ContentLiveDate()
+	case influencer.FieldPaymentDate:
+		return m.PaymentDate()
+	case influencer.FieldCreatedAt:
+		return m.CreatedAt()
+	case influencer.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *InfluencerMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case influencer.FieldCampaignID:
+		return m.OldCampaignID(ctx)
+	case influencer.FieldName:
+		return m.OldName(ctx)
+	case influencer.FieldEmail:
+		return m.OldEmail(ctx)
+	case influencer.FieldPhone:
+		return m.OldPhone(ctx)
+	case influencer.FieldInstagramHandle:
+		return m.OldInstagramHandle(ctx)
+	case influencer.FieldAddress:
+		return m.OldAddress(ctx)
+	case influencer.FieldCity:
+		return m.OldCity(ctx)
+	case influencer.FieldState:
+		return m.OldState(ctx)
+	case influencer.FieldPincode:
+		return m.OldPincode(ctx)
+	case influencer.FieldStatus:
+		return m.OldStatus(ctx)
+	case influencer.FieldPaymentAmount:
+		return m.OldPaymentAmount(ctx)
+	case influencer.FieldPaymentStatus:
+		return m.OldPaymentStatus(ctx)
+	case influencer.FieldUpiID:
+		return m.OldUpiID(ctx)
+	case influencer.FieldProductTrackingNumber:
+		return m.OldProductTrackingNumber(ctx)
+	case influencer.FieldContentDraftLink:
+		return m.OldContentDraftLink(ctx)
+	case influencer.FieldLivePostLink:
+		return m.OldLivePostLink(ctx)
+	case influencer.FieldLikesCount:
+		return m.OldLikesCount(ctx)
+	case influencer.FieldCommentsCount:
+		return m.OldCommentsCount(ctx)
+	case influencer.FieldProductSentDate:
+		return m.OldProductSentDate(ctx)
+	case influencer.FieldContentSubmittedDate:
+		return m.OldContentSubmittedDate(ctx)
+	case influencer.FieldContentApprovedDate:
+		return m.OldContentApprovedDate(ctx)
+	case influencer.FieldContentLiveDate:
+		return m.OldContentLiveDate(ctx)
+	case influencer.FieldPaymentDate:
+		return m.OldPaymentDate(ctx)
+	case influencer.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case influencer.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Influencer field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InfluencerMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case influencer.FieldCampaignID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCampaignID(v)
+		return nil
+	case influencer.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case influencer.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
+		return nil
+	case influencer.FieldPhone:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPhone(v)
+		return nil
+	case influencer.FieldInstagramHandle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstagramHandle(v)
+		return nil
+	case influencer.FieldAddress:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddress(v)
+		return nil
+	case influencer.FieldCity:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCity(v)
+		return nil
+	case influencer.FieldState:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetState(v)
+		return nil
+	case influencer.FieldPincode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPincode(v)
+		return nil
+	case influencer.FieldStatus:
+		v, ok := value.(influencer.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case influencer.FieldPaymentAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaymentAmount(v)
+		return nil
+	case influencer.FieldPaymentStatus:
+		v, ok := value.(influencer.PaymentStatus)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaymentStatus(v)
+		return nil
+	case influencer.FieldUpiID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpiID(v)
+		return nil
+	case influencer.FieldProductTrackingNumber:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProductTrackingNumber(v)
+		return nil
+	case influencer.FieldContentDraftLink:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentDraftLink(v)
+		return nil
+	case influencer.FieldLivePostLink:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLivePostLink(v)
+		return nil
+	case influencer.FieldLikesCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLikesCount(v)
+		return nil
+	case influencer.FieldCommentsCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCommentsCount(v)
+		return nil
+	case influencer.FieldProductSentDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProductSentDate(v)
+		return nil
+	case influencer.FieldContentSubmittedDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentSubmittedDate(v)
+		return nil
+	case influencer.FieldContentApprovedDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentApprovedDate(v)
+		return nil
+	case influencer.FieldContentLiveDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentLiveDate(v)
+		return nil
+	case influencer.FieldPaymentDate:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPaymentDate(v)
+		return nil
+	case influencer.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case influencer.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Influencer field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *InfluencerMutation) AddedFields() []string {
+	var fields []string
+	if m.addpayment_amount != nil {
+		fields = append(fields, influencer.FieldPaymentAmount)
+	}
+	if m.addlikes_count != nil {
+		fields = append(fields, influencer.FieldLikesCount)
+	}
+	if m.addcomments_count != nil {
+		fields = append(fields, influencer.FieldCommentsCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *InfluencerMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case influencer.FieldPaymentAmount:
+		return m.AddedPaymentAmount()
+	case influencer.FieldLikesCount:
+		return m.AddedLikesCount()
+	case influencer.FieldCommentsCount:
+		return m.AddedCommentsCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *InfluencerMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case influencer.FieldPaymentAmount:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPaymentAmount(v)
+		return nil
+	case influencer.FieldLikesCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLikesCount(v)
+		return nil
+	case influencer.FieldCommentsCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCommentsCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Influencer numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *InfluencerMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(influencer.FieldCampaignID) {
+		fields = append(fields, influencer.FieldCampaignID)
+	}
+	if m.FieldCleared(influencer.FieldEmail) {
+		fields = append(fields, influencer.FieldEmail)
+	}
+	if m.FieldCleared(influencer.FieldPhone) {
+		fields = append(fields, influencer.FieldPhone)
+	}
+	if m.FieldCleared(influencer.FieldInstagramHandle) {
+		fields = append(fields, influencer.FieldInstagramHandle)
+	}
+	if m.FieldCleared(influencer.FieldAddress) {
+		fields = append(fields, influencer.FieldAddress)
+	}
+	if m.FieldCleared(influencer.FieldCity) {
+		fields = append(fields, influencer.FieldCity)
+	}
+	if m.FieldCleared(influencer.FieldState) {
+		fields = append(fields, influencer.FieldState)
+	}
+	if m.FieldCleared(influencer.FieldPincode) {
+		fields = append(fields, influencer.FieldPincode)
+	}
+	if m.FieldCleared(influencer.FieldPaymentAmount) {
+		fields = append(fields, influencer.FieldPaymentAmount)
+	}
+	if m.FieldCleared(influencer.FieldUpiID) {
+		fields = append(fields, influencer.FieldUpiID)
+	}
+	if m.FieldCleared(influencer.FieldProductTrackingNumber) {
+		fields = append(fields, influencer.FieldProductTrackingNumber)
+	}
+	if m.FieldCleared(influencer.FieldContentDraftLink) {
+		fields = append(fields, influencer.FieldContentDraftLink)
+	}
+	if m.FieldCleared(influencer.FieldLivePostLink) {
+		fields = append(fields, influencer.FieldLivePostLink)
+	}
+	if m.FieldCleared(influencer.FieldLikesCount) {
+		fields = append(fields, influencer.FieldLikesCount)
+	}
+	if m.FieldCleared(influencer.FieldCommentsCount) {
+		fields = append(fields, influencer.FieldCommentsCount)
+	}
+	if m.FieldCleared(influencer.FieldProductSentDate) {
+		fields = append(fields, influencer.FieldProductSentDate)
+	}
+	if m.FieldCleared(influencer.FieldContentSubmittedDate) {
+		fields = append(fields, influencer.FieldContentSubmittedDate)
+	}
+	if m.FieldCleared(influencer.FieldContentApprovedDate) {
+		fields = append(fields, influencer.FieldContentApprovedDate)
+	}
+	if m.FieldCleared(influencer.FieldContentLiveDate) {
+		fields = append(fields, influencer.FieldContentLiveDate)
+	}
+	if m.FieldCleared(influencer.FieldPaymentDate) {
+		fields = append(fields, influencer.FieldPaymentDate)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *InfluencerMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *InfluencerMutation) ClearField(name string) error {
+	switch name {
+	case influencer.FieldCampaignID:
+		m.ClearCampaignID()
+		return nil
+	case influencer.FieldEmail:
+		m.ClearEmail()
+		return nil
+	case influencer.FieldPhone:
+		m.ClearPhone()
+		return nil
+	case influencer.FieldInstagramHandle:
+		m.ClearInstagramHandle()
+		return nil
+	case influencer.FieldAddress:
+		m.ClearAddress()
+		return nil
+	case influencer.FieldCity:
+		m.ClearCity()
+		return nil
+	case influencer.FieldState:
+		m.ClearState()
+		return nil
+	case influencer.FieldPincode:
+		m.ClearPincode()
+		return nil
+	case influencer.FieldPaymentAmount:
+		m.ClearPaymentAmount()
+		return nil
+	case influencer.FieldUpiID:
+		m.ClearUpiID()
+		return nil
+	case influencer.FieldProductTrackingNumber:
+		m.ClearProductTrackingNumber()
+		return nil
+	case influencer.FieldContentDraftLink:
+		m.ClearContentDraftLink()
+		return nil
+	case influencer.FieldLivePostLink:
+		m.ClearLivePostLink()
+		return nil
+	case influencer.FieldLikesCount:
+		m.ClearLikesCount()
+		return nil
+	case influencer.FieldCommentsCount:
+		m.ClearCommentsCount()
+		return nil
+	case influencer.FieldProductSentDate:
+		m.ClearProductSentDate()
+		return nil
+	case influencer.FieldContentSubmittedDate:
+		m.ClearContentSubmittedDate()
+		return nil
+	case influencer.FieldContentApprovedDate:
+		m.ClearContentApprovedDate()
+		return nil
+	case influencer.FieldContentLiveDate:
+		m.ClearContentLiveDate()
+		return nil
+	case influencer.FieldPaymentDate:
+		m.ClearPaymentDate()
+		return nil
+	}
+	return fmt.Errorf("unknown Influencer nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *InfluencerMutation) ResetField(name string) error {
+	switch name {
+	case influencer.FieldCampaignID:
+		m.ResetCampaignID()
+		return nil
+	case influencer.FieldName:
+		m.ResetName()
+		return nil
+	case influencer.FieldEmail:
+		m.ResetEmail()
+		return nil
+	case influencer.FieldPhone:
+		m.ResetPhone()
+		return nil
+	case influencer.FieldInstagramHandle:
+		m.ResetInstagramHandle()
+		return nil
+	case influencer.FieldAddress:
+		m.ResetAddress()
+		return nil
+	case influencer.FieldCity:
+		m.ResetCity()
+		return nil
+	case influencer.FieldState:
+		m.ResetState()
+		return nil
+	case influencer.FieldPincode:
+		m.ResetPincode()
+		return nil
+	case influencer.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case influencer.FieldPaymentAmount:
+		m.ResetPaymentAmount()
+		return nil
+	case influencer.FieldPaymentStatus:
+		m.ResetPaymentStatus()
+		return nil
+	case influencer.FieldUpiID:
+		m.ResetUpiID()
+		return nil
+	case influencer.FieldProductTrackingNumber:
+		m.ResetProductTrackingNumber()
+		return nil
+	case influencer.FieldContentDraftLink:
+		m.ResetContentDraftLink()
+		return nil
+	case influencer.FieldLivePostLink:
+		m.ResetLivePostLink()
+		return nil
+	case influencer.FieldLikesCount:
+		m.ResetLikesCount()
+		return nil
+	case influencer.FieldCommentsCount:
+		m.ResetCommentsCount()
+		return nil
+	case influencer.FieldProductSentDate:
+		m.ResetProductSentDate()
+		return nil
+	case influencer.FieldContentSubmittedDate:
+		m.ResetContentSubmittedDate()
+		return nil
+	case influencer.FieldContentApprovedDate:
+		m.ResetContentApprovedDate()
+		return nil
+	case influencer.FieldContentLiveDate:
+		m.ResetContentLiveDate()
+		return nil
+	case influencer.FieldPaymentDate:
+		m.ResetPaymentDate()
+		return nil
+	case influencer.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case influencer.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Influencer field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *InfluencerMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.campaign != nil {
+		edges = append(edges, influencer.EdgeCampaign)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *InfluencerMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case influencer.EdgeCampaign:
+		if id := m.campaign; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *InfluencerMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *InfluencerMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *InfluencerMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedcampaign {
+		edges = append(edges, influencer.EdgeCampaign)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *InfluencerMutation) EdgeCleared(name string) bool {
+	switch name {
+	case influencer.EdgeCampaign:
+		return m.clearedcampaign
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *InfluencerMutation) ClearEdge(name string) error {
+	switch name {
+	case influencer.EdgeCampaign:
+		m.ClearCampaign()
+		return nil
+	}
+	return fmt.Errorf("unknown Influencer unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *InfluencerMutation) ResetEdge(name string) error {
+	switch name {
+	case influencer.EdgeCampaign:
+		m.ResetCampaign()
+		return nil
+	}
+	return fmt.Errorf("unknown Influencer edge %s", name)
+}
+
+// OrganizationMutation represents an operation that mutates the Organization nodes in the graph.
+type OrganizationMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *uuid.UUID
+	name             *string
+	domain           *string
+	industry         *string
+	size             *organization.Size
+	status           *organization.Status
+	created_at       *time.Time
+	updated_at       *time.Time
+	clearedFields    map[string]struct{}
+	campaigns        map[uuid.UUID]struct{}
+	removedcampaigns map[uuid.UUID]struct{}
+	clearedcampaigns bool
+	done             bool
+	oldValue         func(context.Context) (*Organization, error)
+	predicates       []predicate.Organization
+}
+
+var _ ent.Mutation = (*OrganizationMutation)(nil)
+
+// organizationOption allows management of the mutation configuration using functional options.
+type organizationOption func(*OrganizationMutation)
+
+// newOrganizationMutation creates new mutation for the Organization entity.
+func newOrganizationMutation(c config, op Op, opts ...organizationOption) *OrganizationMutation {
+	m := &OrganizationMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeOrganization,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withOrganizationID sets the ID field of the mutation.
+func withOrganizationID(id uuid.UUID) organizationOption {
+	return func(m *OrganizationMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Organization
+		)
+		m.oldValue = func(ctx context.Context) (*Organization, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Organization.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOrganization sets the old Organization of the mutation.
+func withOrganization(node *Organization) organizationOption {
+	return func(m *OrganizationMutation) {
+		m.oldValue = func(context.Context) (*Organization, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OrganizationMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OrganizationMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("generated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Organization entities.
+func (m *OrganizationMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OrganizationMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OrganizationMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Organization.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *OrganizationMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *OrganizationMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Organization entity.
+// If the Organization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *OrganizationMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDomain sets the "domain" field.
+func (m *OrganizationMutation) SetDomain(s string) {
+	m.domain = &s
+}
+
+// Domain returns the value of the "domain" field in the mutation.
+func (m *OrganizationMutation) Domain() (r string, exists bool) {
+	v := m.domain
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDomain returns the old "domain" field's value of the Organization entity.
+// If the Organization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationMutation) OldDomain(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDomain is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDomain requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDomain: %w", err)
+	}
+	return oldValue.Domain, nil
+}
+
+// ClearDomain clears the value of the "domain" field.
+func (m *OrganizationMutation) ClearDomain() {
+	m.domain = nil
+	m.clearedFields[organization.FieldDomain] = struct{}{}
+}
+
+// DomainCleared returns if the "domain" field was cleared in this mutation.
+func (m *OrganizationMutation) DomainCleared() bool {
+	_, ok := m.clearedFields[organization.FieldDomain]
+	return ok
+}
+
+// ResetDomain resets all changes to the "domain" field.
+func (m *OrganizationMutation) ResetDomain() {
+	m.domain = nil
+	delete(m.clearedFields, organization.FieldDomain)
+}
+
+// SetIndustry sets the "industry" field.
+func (m *OrganizationMutation) SetIndustry(s string) {
+	m.industry = &s
+}
+
+// Industry returns the value of the "industry" field in the mutation.
+func (m *OrganizationMutation) Industry() (r string, exists bool) {
+	v := m.industry
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIndustry returns the old "industry" field's value of the Organization entity.
+// If the Organization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationMutation) OldIndustry(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIndustry is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIndustry requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIndustry: %w", err)
+	}
+	return oldValue.Industry, nil
+}
+
+// ClearIndustry clears the value of the "industry" field.
+func (m *OrganizationMutation) ClearIndustry() {
+	m.industry = nil
+	m.clearedFields[organization.FieldIndustry] = struct{}{}
+}
+
+// IndustryCleared returns if the "industry" field was cleared in this mutation.
+func (m *OrganizationMutation) IndustryCleared() bool {
+	_, ok := m.clearedFields[organization.FieldIndustry]
+	return ok
+}
+
+// ResetIndustry resets all changes to the "industry" field.
+func (m *OrganizationMutation) ResetIndustry() {
+	m.industry = nil
+	delete(m.clearedFields, organization.FieldIndustry)
+}
+
+// SetSize sets the "size" field.
+func (m *OrganizationMutation) SetSize(o organization.Size) {
+	m.size = &o
+}
+
+// Size returns the value of the "size" field in the mutation.
+func (m *OrganizationMutation) Size() (r organization.Size, exists bool) {
+	v := m.size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSize returns the old "size" field's value of the Organization entity.
+// If the Organization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationMutation) OldSize(ctx context.Context) (v organization.Size, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSize: %w", err)
+	}
+	return oldValue.Size, nil
+}
+
+// ClearSize clears the value of the "size" field.
+func (m *OrganizationMutation) ClearSize() {
+	m.size = nil
+	m.clearedFields[organization.FieldSize] = struct{}{}
+}
+
+// SizeCleared returns if the "size" field was cleared in this mutation.
+func (m *OrganizationMutation) SizeCleared() bool {
+	_, ok := m.clearedFields[organization.FieldSize]
+	return ok
+}
+
+// ResetSize resets all changes to the "size" field.
+func (m *OrganizationMutation) ResetSize() {
+	m.size = nil
+	delete(m.clearedFields, organization.FieldSize)
+}
+
+// SetStatus sets the "status" field.
+func (m *OrganizationMutation) SetStatus(o organization.Status) {
+	m.status = &o
+}
+
+// Status returns the value of the "status" field in the mutation.
+func (m *OrganizationMutation) Status() (r organization.Status, exists bool) {
+	v := m.status
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatus returns the old "status" field's value of the Organization entity.
+// If the Organization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationMutation) OldStatus(ctx context.Context) (v organization.Status, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatus requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+	}
+	return oldValue.Status, nil
+}
+
+// ResetStatus resets all changes to the "status" field.
+func (m *OrganizationMutation) ResetStatus() {
+	m.status = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *OrganizationMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *OrganizationMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Organization entity.
+// If the Organization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *OrganizationMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *OrganizationMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *OrganizationMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Organization entity.
+// If the Organization object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OrganizationMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *OrganizationMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// AddCampaignIDs adds the "campaigns" edge to the Campaign entity by ids.
+func (m *OrganizationMutation) AddCampaignIDs(ids ...uuid.UUID) {
+	if m.campaigns == nil {
+		m.campaigns = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.campaigns[ids[i]] = struct{}{}
+	}
+}
+
+// ClearCampaigns clears the "campaigns" edge to the Campaign entity.
+func (m *OrganizationMutation) ClearCampaigns() {
+	m.clearedcampaigns = true
+}
+
+// CampaignsCleared reports if the "campaigns" edge to the Campaign entity was cleared.
+func (m *OrganizationMutation) CampaignsCleared() bool {
+	return m.clearedcampaigns
+}
+
+// RemoveCampaignIDs removes the "campaigns" edge to the Campaign entity by IDs.
+func (m *OrganizationMutation) RemoveCampaignIDs(ids ...uuid.UUID) {
+	if m.removedcampaigns == nil {
+		m.removedcampaigns = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.campaigns, ids[i])
+		m.removedcampaigns[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedCampaigns returns the removed IDs of the "campaigns" edge to the Campaign entity.
+func (m *OrganizationMutation) RemovedCampaignsIDs() (ids []uuid.UUID) {
+	for id := range m.removedcampaigns {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// CampaignsIDs returns the "campaigns" edge IDs in the mutation.
+func (m *OrganizationMutation) CampaignsIDs() (ids []uuid.UUID) {
+	for id := range m.campaigns {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetCampaigns resets all changes to the "campaigns" edge.
+func (m *OrganizationMutation) ResetCampaigns() {
+	m.campaigns = nil
+	m.clearedcampaigns = false
+	m.removedcampaigns = nil
+}
+
+// Where appends a list predicates to the OrganizationMutation builder.
+func (m *OrganizationMutation) Where(ps ...predicate.Organization) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the OrganizationMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *OrganizationMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Organization, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *OrganizationMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *OrganizationMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Organization).
+func (m *OrganizationMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *OrganizationMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.name != nil {
+		fields = append(fields, organization.FieldName)
+	}
+	if m.domain != nil {
+		fields = append(fields, organization.FieldDomain)
+	}
+	if m.industry != nil {
+		fields = append(fields, organization.FieldIndustry)
+	}
+	if m.size != nil {
+		fields = append(fields, organization.FieldSize)
+	}
+	if m.status != nil {
+		fields = append(fields, organization.FieldStatus)
+	}
+	if m.created_at != nil {
+		fields = append(fields, organization.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, organization.FieldUpdatedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *OrganizationMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case organization.FieldName:
+		return m.Name()
+	case organization.FieldDomain:
+		return m.Domain()
+	case organization.FieldIndustry:
+		return m.Industry()
+	case organization.FieldSize:
+		return m.Size()
+	case organization.FieldStatus:
+		return m.Status()
+	case organization.FieldCreatedAt:
+		return m.CreatedAt()
+	case organization.FieldUpdatedAt:
+		return m.UpdatedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OrganizationMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case organization.FieldName:
+		return m.OldName(ctx)
+	case organization.FieldDomain:
+		return m.OldDomain(ctx)
+	case organization.FieldIndustry:
+		return m.OldIndustry(ctx)
+	case organization.FieldSize:
+		return m.OldSize(ctx)
+	case organization.FieldStatus:
+		return m.OldStatus(ctx)
+	case organization.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case organization.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Organization field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrganizationMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case organization.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case organization.FieldDomain:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDomain(v)
+		return nil
+	case organization.FieldIndustry:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIndustry(v)
+		return nil
+	case organization.FieldSize:
+		v, ok := value.(organization.Size)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSize(v)
+		return nil
+	case organization.FieldStatus:
+		v, ok := value.(organization.Status)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatus(v)
+		return nil
+	case organization.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case organization.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Organization field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *OrganizationMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *OrganizationMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OrganizationMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Organization numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *OrganizationMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(organization.FieldDomain) {
+		fields = append(fields, organization.FieldDomain)
+	}
+	if m.FieldCleared(organization.FieldIndustry) {
+		fields = append(fields, organization.FieldIndustry)
+	}
+	if m.FieldCleared(organization.FieldSize) {
+		fields = append(fields, organization.FieldSize)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *OrganizationMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *OrganizationMutation) ClearField(name string) error {
+	switch name {
+	case organization.FieldDomain:
+		m.ClearDomain()
+		return nil
+	case organization.FieldIndustry:
+		m.ClearIndustry()
+		return nil
+	case organization.FieldSize:
+		m.ClearSize()
+		return nil
+	}
+	return fmt.Errorf("unknown Organization nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *OrganizationMutation) ResetField(name string) error {
+	switch name {
+	case organization.FieldName:
+		m.ResetName()
+		return nil
+	case organization.FieldDomain:
+		m.ResetDomain()
+		return nil
+	case organization.FieldIndustry:
+		m.ResetIndustry()
+		return nil
+	case organization.FieldSize:
+		m.ResetSize()
+		return nil
+	case organization.FieldStatus:
+		m.ResetStatus()
+		return nil
+	case organization.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case organization.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Organization field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *OrganizationMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.campaigns != nil {
+		edges = append(edges, organization.EdgeCampaigns)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case organization.EdgeCampaigns:
+		ids := make([]ent.Value, 0, len(m.campaigns))
+		for id := range m.campaigns {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *OrganizationMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedcampaigns != nil {
+		edges = append(edges, organization.EdgeCampaigns)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case organization.EdgeCampaigns:
+		ids := make([]ent.Value, 0, len(m.removedcampaigns))
+		for id := range m.removedcampaigns {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *OrganizationMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedcampaigns {
+		edges = append(edges, organization.EdgeCampaigns)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *OrganizationMutation) EdgeCleared(name string) bool {
+	switch name {
+	case organization.EdgeCampaigns:
+		return m.clearedcampaigns
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *OrganizationMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Organization unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *OrganizationMutation) ResetEdge(name string) error {
+	switch name {
+	case organization.EdgeCampaigns:
+		m.ResetCampaigns()
+		return nil
+	}
+	return fmt.Errorf("unknown Organization edge %s", name)
+}
 
 // TokenSessionMutation represents an operation that mutates the TokenSession nodes in the graph.
 type TokenSessionMutation struct {
@@ -1221,22 +5551,9 @@ func (m *UserMutation) OldRole(ctx context.Context) (v user.Role, err error) {
 	return oldValue.Role, nil
 }
 
-// ClearRole clears the value of the "role" field.
-func (m *UserMutation) ClearRole() {
-	m.role = nil
-	m.clearedFields[user.FieldRole] = struct{}{}
-}
-
-// RoleCleared returns if the "role" field was cleared in this mutation.
-func (m *UserMutation) RoleCleared() bool {
-	_, ok := m.clearedFields[user.FieldRole]
-	return ok
-}
-
 // ResetRole resets all changes to the "role" field.
 func (m *UserMutation) ResetRole() {
 	m.role = nil
-	delete(m.clearedFields, user.FieldRole)
 }
 
 // SetStatus sets the "status" field.
@@ -1535,11 +5852,7 @@ func (m *UserMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *UserMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(user.FieldRole) {
-		fields = append(fields, user.FieldRole)
-	}
-	return fields
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -1552,11 +5865,6 @@ func (m *UserMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *UserMutation) ClearField(name string) error {
-	switch name {
-	case user.FieldRole:
-		m.ClearRole()
-		return nil
-	}
 	return fmt.Errorf("unknown User nullable field %s", name)
 }
 

@@ -8,10 +8,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/ZethicTech/bank-backend-base/internal/config"
-	"github.com/ZethicTech/bank-backend-base/pkg/database"
-	"github.com/ZethicTech/bank-backend-base/pkg/queue"
-	"github.com/ZethicTech/bank-backend-base/pkg/redis"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/database"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/queue"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/redis"
 )
 
 // run encapsulates the main worker logic, returning an error if any setup or

@@ -5,12 +5,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/ZethicTech/bank-backend-base/internal/auth/dto"
-	authsvc "github.com/ZethicTech/bank-backend-base/internal/auth/services"
-	"github.com/ZethicTech/bank-backend-base/internal/auth/utils"
-	"github.com/ZethicTech/bank-backend-base/internal/config"
-	userActions "github.com/ZethicTech/bank-backend-base/internal/user/actions"
-	"github.com/ZethicTech/bank-backend-base/pkg/response"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/dto"
+	"github.com/ZethicTech/micro-influencer-manager/internal/auth/utils"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
+	userActions "github.com/ZethicTech/micro-influencer-manager/internal/user/actions"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/response"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -18,20 +17,20 @@ import (
 type LoginAction struct {
 	GetUserByEmailAction             *userActions.GetUserByEmailAction
 	GetUserByEmailWithPasswordAction *userActions.GetUserByEmailWithPasswordAction
-	AuthService                      *authsvc.AuthService
+	SessionManager                   *utils.TokenSessionManager
 	Config                           *config.Config
 }
 
 func NewLoginAction(
 	getUserByEmailAction *userActions.GetUserByEmailAction,
 	getUserByEmailWithPasswordAction *userActions.GetUserByEmailWithPasswordAction,
-	authService *authsvc.AuthService,
+	sessionManager *utils.TokenSessionManager,
 	cfg *config.Config,
 ) *LoginAction {
 	return &LoginAction{
 		GetUserByEmailAction:             getUserByEmailAction,
 		GetUserByEmailWithPasswordAction: getUserByEmailWithPasswordAction,
-		AuthService:                      authService,
+		SessionManager:                   sessionManager,
 		Config:                           cfg,
 	}
 }
@@ -96,7 +95,7 @@ func (a *LoginAction) Run(ctx context.Context, input *dto.LoginRequest, c *gin.C
 		Platform:   platform,
 	}
 
-	token, err := a.AuthService.GetSessionManager().GenerateSessionToken(ctx, sessionID, sessionDetails)
+	token, err := a.SessionManager.GenerateSessionToken(ctx, sessionID, sessionDetails)
 	if err != nil {
 		response.Error(c, http.StatusInternalServerError, "SESSION_ERROR", "Failed to create session")
 		return

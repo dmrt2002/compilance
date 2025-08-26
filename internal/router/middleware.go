@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"github.com/ZethicTech/bank-backend-base/internal/shared/middleware"
+	"github.com/ZethicTech/micro-influencer-manager/internal/shared/middleware"
 )
 
 func SetupMiddlewares(router *gin.Engine) *gin.Engine {

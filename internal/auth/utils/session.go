@@ -14,9 +14,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/redis/go-redis/v9"
 
-	"github.com/ZethicTech/bank-backend-base/ent/generated"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/tokensession"
-	"github.com/ZethicTech/bank-backend-base/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
 )
 
 // TokenPayload contains the session token payload

@@ -10,9 +10,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ZethicTech/bank-backend-base/internal/di"
-	"github.com/ZethicTech/bank-backend-base/internal/router"
-	"github.com/ZethicTech/bank-backend-base/pkg/logger"
+	"github.com/ZethicTech/micro-influencer-manager/internal/di"
+	"github.com/ZethicTech/micro-influencer-manager/internal/router"
+	"github.com/ZethicTech/micro-influencer-manager/pkg/logger"
 )
 
 func run() error {

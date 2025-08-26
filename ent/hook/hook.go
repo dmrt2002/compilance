@@ -6,7 +6,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/ZethicTech/bank-backend-base/ent"
+	"github.com/ZethicTech/micro-influencer-manager/ent"
 )
 
 // The TokenSessionFunc type is an adapter to allow the use of ordinary

@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ZethicTech/bank-backend-base/ent/predicate"
-	"github.com/ZethicTech/bank-backend-base/ent/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/user"
 )
 
 // UserUpdate is the builder for updating User entities.

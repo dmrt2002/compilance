@@ -7,7 +7,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/ZethicTech/bank-backend-base/internal/config"
+	"github.com/ZethicTech/micro-influencer-manager/internal/config"
 )
 
 // NewRedisClient creates a new Redis client using configuration

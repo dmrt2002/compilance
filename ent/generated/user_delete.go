@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/predicate"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/user"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/predicate"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/user"
 )
 
 // UserDelete is the builder for deleting a User entity.

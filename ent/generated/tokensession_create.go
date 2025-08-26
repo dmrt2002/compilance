@@ -10,7 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/ZethicTech/bank-backend-base/ent/generated/tokensession"
+	"github.com/ZethicTech/micro-influencer-manager/ent/generated/tokensession"
 )
 
 // TokenSessionCreate is the builder for creating a TokenSession entity.
